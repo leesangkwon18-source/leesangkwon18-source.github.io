@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>노트9 · S24 울트라 로컬 AI 매뉴얼</title><style>
+/* 레이아웃: 좁은 단일 열. 구성 비교 → 공통 단계 → 구성별 단계 → 위험 정리. 명령어 블록마다 복사 버튼 */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#14202e; --muted:#566476;
+  --line:#d6dce5; --accent:#1f5fbf; --accent-ink:#ffffff;
+  --b:#0f7a6b; --c:#7a4fb0; --d:#a0620a; --e:#8a94a3;
+  --code-bg:#101a28; --code-ink:#dbe6f5; --warn:#a4380f; --warn-bg:#fdeee7;
+  --font-body:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1621; --surface:#162231; --ink:#e4ebf4; --muted:#9aa9bc;
+    --line:#2a3a4e; --accent:#6aa4f5; --accent-ink:#0b1420;
+    --b:#4cc2ad; --c:#b794ea; --d:#e0a45a; --e:#8a94a3;
+    --code-bg:#0a121c; --code-ink:#d3e0f2; --warn:#f2a07c; --warn-bg:#33201a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1621; --surface:#162231; --ink:#e4ebf4; --muted:#9aa9bc;
+  --line:#2a3a4e; --accent:#6aa4f5; --accent-ink:#0b1420;
+  --b:#4cc2ad; --c:#b794ea; --d:#e0a45a; --e:#8a94a3;
+  --code-bg:#0a121c; --code-ink:#d3e0f2; --warn:#f2a07c; --warn-bg:#33201a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.65;font-size:16px}
+h1,h2,h3{text-wrap:balance;line-height:1.3;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>
+.wrap{max-width:780px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:20px}
+header h1{font-size:1.7rem;font-weight:700}
+header p{margin:8px 0 0;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.cmp{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;border-top:4px solid var(--k)}
+.card h2{font-size:1.02rem;font-weight:700;margin-bottom:8px}
+.card ul{margin:0;padding-left:18px;font-size:.92rem}
+.card li{margin-bottom:3px}
+.tag{font-family:var(--font-mono);font-size:.8rem;font-weight:500;color:var(--k);border:1px solid var(--k);border-radius:4px;padding:0 6px;margin-right:6px}
+.k-a{--k:var(--accent)} .k-b{--k:var(--b)} .k-c{--k:var(--c)} .k-d{--k:var(--d)} .k-e{--k:var(--e)}
+.k-f{--k:#b4234a} .k-g{--k:#2b7a2b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .k-f{--k:#f08aa6} :root:not([data-theme="light"]) .k-g{--k:#8ccf6e}}
+:root[data-theme="dark"] .k-f{--k:#f08aa6} :root[data-theme="dark"] .k-g{--k:#8ccf6e}
+.pick{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;font-size:.95rem}
+</style><style>
+.group{font-size:.85rem;font-weight:600;letter-spacing:.02em;color:var(--muted);margin:10px 0 -8px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 16px;display:flex;flex-direction:column;gap:12px;border-left:4px solid var(--k,var(--line))}
+.step h2{font-size:1.12rem;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.num{font-family:var(--font-mono);font-size:.85rem;color:var(--k,var(--accent));border:1px solid var(--k,var(--accent));border-radius:4px;padding:0 6px;flex:none}
+.step p{margin:0}
+.step ul{margin:0;padding-left:20px}
+.muted{color:var(--muted);font-size:.93rem}
+.code{position:relative;background:var(--code-bg);border-radius:6px}
+.code pre{margin:0;padding:14px 76px 14px 14px;overflow-x:auto;font-family:var(--font-mono);font-size:.86rem;line-height:1.6;color:var(--code-ink);white-space:pre}
+.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:5px;padding:5px 11px;cursor:pointer;min-width:58px}
+.copy:focus-visible{outline:2px solid var(--code-ink);outline-offset:2px}
+.copy.done{background:#2e8b57;color:#fff}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:10px 12px;font-size:.93rem}
+code.i{font-family:var(--font-mono);font-size:.88em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+</style><style>
+table{border-collapse:collapse;width:100%;font-size:.93rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto} .wrap{gap:14px} .wrap p,.wrap ul,.wrap ol{margin:0}
+.wrap h2{font-size:1.3rem;margin-top:22px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.wrap h3{font-size:1.08rem;margin-top:8px}
+p code,li code,td code{font-family:var(--font-mono);font-size:.86em;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.toc a{display:block;color:var(--accent)}
+</style></head><body><div class="wrap">
+<header><h1>노트9 · S24 울트라 로컬 AI 매뉴얼</h1></header>
+<nav class="toc"><b>차례</b><a href="#s6">0. 먼저 읽기</a><a href="#s36">1. 전체 구조</a><a href="#s55">2. PC에서 노트9 AI와 대화 (확인됨)</a><a href="#s108">3. 울트라폰에서 노트9 AI와 대화 (설정 미실행)</a><a href="#s152">4. 텔레그램 봇 끄고 켜기 (미실행)</a><a href="#s186">5. 공문 다듬기</a><a href="#s244">6. S24 울트라에 직접 설치 (미확인)</a><a href="#s281">7. 보안</a><a href="#s320">8. 어디에 무엇을 둘까</a><a href="#s333">9. 안 될 때</a><a href="#s350">10. 시행착오와 바로잡은 것</a><a href="#s363">11. 다음 할 일</a></nav>
+<p>대화가 밖으로 나가지 않게 내 기기의 작은 AI를 쓰는 방법입니다. 컴퓨터를 잘 몰라도 따라 할 수 있게 썼고, 실패와 잘못 안내했던 것도 함께 적었습니다. 작성일 2026-12-08.</p>
+<div class="note">명령의 <code>열쇠파일_경로</code>, <code>사용자</code>, <code>노트9주소</code>, <code>노트9이름</code>은 자리 표시입니다. 자기 기기의 값으로 바꿔 넣으세요. 폴더 이름(<code>slm_bot</code>)과 스크립트는 글쓴이가 만든 것이라, 따라 하려면 같은 구성이 있어야 합니다.</div>
+<h2 id="s6">0. 먼저 읽기</h2>
+<h3 id="s8">0-1. 어느 장을 보면 되나</h3>
+<div class="tw"><table><tr><th>하고 싶은 것</th><th>볼 장</th></tr><tr><td>가장 쉽게, 폰 하나로</td><td>6장</td></tr><tr><td>PC에서 노트9 AI와 대화</td><td>2장</td></tr><tr><td>울트라폰에서 노트9 AI와 대화</td><td>3장</td></tr><tr><td>텔레그램 봇 끄고 켜기</td><td>4장</td></tr><tr><td>공문 다듬기</td><td>5장</td></tr><tr><td>안전한지 알고 싶다</td><td>7장</td></tr><tr><td>안 될 때</td><td>9장</td></tr></table></div>
+<h3 id="s20">0-2. 표시의 뜻</h3>
+<div class="tw"><table><tr><th>표시</th><th>뜻</th></tr><tr><td>확인됨</td><td>12-08에 실제로 보거나 해 본 것</td></tr><tr><td>미확인</td><td>아직 실행하거나 시험하지 않은 것</td></tr><tr><td>예상</td><td>일반 지식으로 짐작한 것</td></tr></table></div>
+<h3 id="s28">0-3. 용어</h3>
+<ul><li><b>SLM:</b> 휴대폰이나 PC에서 돌리는 작은 AI.</li><li><b>토큰:</b> AI가 글을 읽고 쓰는 조각. 초당 토큰 수가 속도입니다.</li><li><b>포트:</b> 한 기기에서 프로그램을 구분하는 번호.</li><li><b>SSH:</b> 다른 기기에 암호화해서 접속하는 방법.</li><li><b>Tailscale:</b> 내 계정의 기기끼리만 연결하는 전용 통로.</li></ul>
+<h2 id="s36">1. 전체 구조</h2>
+<div class="code"><pre>[S24 울트라] ──┐
+               ├─ Tailscale(암호화) ─→ [노트9: Gemma 4 E2B, 18110번]
+[메인 PC] ─────┘                        [노트9: 홈페이지, 8080번]
+
+[텔레그램] → 텔레그램 회사 서버 → [노트9 봇] → 같은 AI</pre><button class="copy" type="button">복사</button></div>
+<div class="tw"><table><tr><th>기기</th><th>역할</th><th>비고</th></tr><tr><td>노트9</td><td>작은 AI + 텔레그램 봇 + 홈페이지</td><td>리눅스(postmarketOS) 단독</td></tr><tr><td>메인 PC</td><td>접속, 설정</td><td>PowerShell 사용</td></tr><tr><td>S24 울트라</td><td>접속 또는 직접 AI 실행</td><td>안드로이드</td></tr><tr><td>빌린 서버 (선택)</td><td>에이전트, 작은 AI</td><td>남의 데이터센터</td></tr></table></div>
+<p><span class="muted">용어: postmarketOS는 휴대폰에 안드로이드 대신 설치하는 리눅스입니다. Alpine 계열이라 우분투의 <code>apt</code> 명령을 쓸 수 없습니다.</span></p>
+<h2 id="s55">2. PC에서 노트9 AI와 대화 (확인됨)</h2>
+<h3 id="s57">2-1. 준비</h3>
+<ol><li>노트9가 켜져 있고 AI가 켜져 있어야 합니다.</li><li>PC의 Tailscale이 켜져 있어야 합니다.</li></ol>
+<h3 id="s62">2-2. 통로 열기</h3>
+<p>PowerShell을 열고 실행합니다.</p>
+<div class="code"><pre>ssh.exe -N -L 18110:127.0.0.1:18110 -i "열쇠파일_경로" 사용자@노트9주소</pre><button class="copy" type="button">복사</button></div>
+<p>아무 글도 안 나오고 멈춘 것처럼 보이면 정상입니다. 창을 닫으면 대화가 끊깁니다.</p>
+<div class="tw"><table><tr><th>조각</th><th>뜻</th></tr><tr><td><code>-N</code></td><td>명령은 실행하지 않고 통로만 연다</td></tr><tr><td><code>-L 18110:127.0.0.1:18110</code></td><td>PC의 18110번을 노트9의 18110번에 잇는다</td></tr><tr><td><code>-i ...</code></td><td>내 PC에만 있는 열쇠 파일</td></tr><tr><td><code>UserKnownHostsFile</code></td><td>노트9가 진짜인지 확인하는 기록</td></tr></table></div>
+<p><span class="muted">용어: 터널은 두 기기 사이를 암호화해 잇는 통로입니다.</span></p>
+<h3 id="s81">2-3. 대화하기</h3>
+<p>브라우저 주소창에 입력합니다.</p>
+<div class="code"><pre>http://localhost:18110</pre><button class="copy" type="button">복사</button></div>
+<ul><li>아래 입력창에 질문을 쓰고 Enter를 누릅니다.</li><li>오른쪽 아래 ■ 표시가 있으면 아직 쓰는 중입니다.</li><li>답 아래 아이콘으로 복사하거나 삭제합니다.</li></ul>
+<h3 id="s93">2-4. 실제 속도</h3>
+<div class="tw"><table><tr><th>시험</th><th>결과</th></tr><tr><td>질문 읽기</td><td>초당 약 12토큰</td></tr><tr><td>답 쓰기</td><td>초당 약 2.1토큰</td></tr><tr><td>"텔레그램이 뭐야?"</td><td>183토큰에 1분 28초까지 확인</td></tr><tr><td>공문 교정</td><td>76토큰에 36초까지 확인</td></tr></table></div>
+<p>짧게 받고 싶으면 질문 끝에 붙입니다.</p>
+<div class="code"><pre>3줄 이내로 짧게 답해 줘.</pre><button class="copy" type="button">복사</button></div>
+<h2 id="s108">3. 울트라폰에서 노트9 AI와 대화 (설정 미실행)</h2>
+<p>이 장의 설정은 글쓴이가 아직 실행해 보지 않았습니다.</p>
+<h3 id="s112">3-1. PC에서 한 번만 설정</h3>
+<div class="code"><pre>ssh.exe -t -i "열쇠파일_경로" 사용자@노트9주소 'sudo tailscale serve --bg --http=18110 http://127.0.0.1:18110 &amp;&amp; sudo tailscale serve status'</pre><button class="copy" type="button">복사</button></div>
+<ol><li>노트9 비밀번호를 입력합니다. 글자가 안 보이는 것이 정상입니다.</li><li>결과에 8080과 18110이 모두 보이면 성공입니다.</li></ol>
+<div class="note">설정하면 내 Tailscale에 연결된 모든 기기가 비밀번호 없이 AI를 쓸 수 있습니다. 인터넷에는 공개되지 않습니다.</div>
+<h3 id="s123">3-2. 울트라폰에서</h3>
+<ol><li>Tailscale 앱을 켭니다. 노트9와 같은 계정이어야 합니다.</li><li>브라우저에 입력합니다.</li></ol>
+<div class="code"><pre>http://노트9이름:18110</pre><button class="copy" type="button">복사</button></div>
+<h3 id="s132">3-3. 바로가기 만들기</h3>
+<ul><li><b>크롬:</b> ⋮ → 홈 화면에 추가 → 이름 <code>노트9 AI</code></li><li><b>삼성 인터넷:</b> ≡ → 현재 페이지 추가 → 홈 화면</li><li><b>여러 주소:</b> 크롬 즐겨찾기에 <code>내 서버</code> 폴더를 만들어 모읍니다.</li></ul>
+<div class="tw"><table><tr><th>이름</th><th>주소</th><th>Tailscale</th></tr><tr><td>노트9 AI</td><td><code>http://노트9이름:18110</code></td><td>필요</td></tr><tr><td>노트9 홈페이지</td><td><code>http://노트9이름:8080</code></td><td>필요</td></tr><tr><td>공개 홈페이지</td><td><code>내도메인.com</code></td><td>불필요</td></tr></table></div>
+<p>AI에 공개 도메인을 붙이는 것은 권하지 않습니다. 비밀번호 없는 AI가 누구에게나 열릴 수 있습니다.</p>
+<h3 id="s146">3-4. 되돌리기</h3>
+<div class="code"><pre>ssh.exe -t -i "열쇠파일_경로" 사용자@노트9주소 'sudo tailscale serve --http=18110 off'</pre><button class="copy" type="button">복사</button></div>
+<h2 id="s152">4. 텔레그램 봇 끄고 켜기 (미실행)</h2>
+<h3 id="s154">4-1. 끈다는 것의 뜻</h3>
+<p>텔레그램을 막는 것이 아닙니다. 메시지를 노트9 AI에게 나르는 프로그램을 쉬게 하는 것입니다.</p>
+<ul><li>텔레그램 앱은 그대로 쓸 수 있습니다.</li><li>봇 대화방에 글은 써지지만 답이 없습니다.</li><li>그 글은 텔레그램 서버에 남습니다. 다시 켜면 봇이 받아 처리할 수 있습니다.</li></ul>
+<h3 id="s162">4-2. 봇만 끄기</h3>
+<div class="code"><pre>ssh.exe -i "열쇠파일_경로" 사용자@노트9주소 'kill $(cat ~/slm_bot/run/bot.pid) &amp;&amp; rm ~/slm_bot/run/bot.pid &amp;&amp; sh ~/slm_bot/status.sh'</pre><button class="copy" type="button">복사</button></div>
+<p><code>llm: 켜짐</code>, <code>bot: 꺼짐</code>이면 성공입니다.</p>
+<h3 id="s170">4-3. 봇 다시 켜기</h3>
+<div class="code"><pre>ssh.exe -i "열쇠파일_경로" 사용자@노트9주소 'cd ~/slm_bot &amp;&amp; { nohup nice -n 19 python3 slm_bot.py &gt; logs/bot.out 2&gt;&amp;1 &amp; echo $! &gt; run/bot.pid; } &amp;&amp; sleep 3 &amp;&amp; sh status.sh'</pre><button class="copy" type="button">복사</button></div>
+<h3 id="s176">4-4. 재부팅한 뒤</h3>
+<p>AI와 봇은 자동 시작이 아닙니다. 둘 다 켭니다.</p>
+<div class="code"><pre>ssh.exe -i "열쇠파일_경로" 사용자@노트9주소 'sh ~/slm_bot/start.sh'</pre><button class="copy" type="button">복사</button></div>
+<div class="note"><code>stop.sh</code>는 봇과 AI를 둘 다 끕니다. 봇만 끌 때는 쓰지 마세요.</div>
+<h2 id="s186">5. 공문 다듬기</h2>
+<h3 id="s188">5-1. 지시문</h3>
+<p>대화창에 붙여 넣고 마지막 줄 뒤에 공문을 넣습니다.</p>
+<div class="code"><pre>너는 공문 교정 담당이야. 아래 공문을 두 단계로 처리해.
+1) 고칠 점을 3개 이내로 짧게 지적
+2) 고친 공문 전체를 다시 작성
+날짜, 숫자, 이름, 기관명은 절대 바꾸지 마. 없는 내용은 추가하지 마.
+공문:</pre><button class="copy" type="button">복사</button></div>
+<h3 id="s200">5-2. 시험 예문 (가짜)</h3>
+<div class="code"><pre>귀 기관의 무궁한 발전을 기원드립니다. 다름이 아니오라 2026년 12월 15일 14시에 회의를 개최할 예정이오니 참석하여 주시기를 바라겠습니다. 참석 여부는 12월 11일까지 회신 부탁드려요.</pre><button class="copy" type="button">복사</button></div>
+<h3 id="s206">5-3. 노트9 AI 결과 (짧은 지시문으로 1회)</h3>
+<div class="tw"><table><tr><th>원문</th><th>교정</th></tr><tr><td>기원드립니다</td><td>기원합니다</td></tr><tr><td>바라겠습니다</td><td>바랍니다</td></tr><tr><td>2026년 12월 15일 14시</td><td>그대로</td></tr><tr><td>마지막 문장</td><td>캡처 때 작성 중이라 미확인</td></tr></table></div>
+<p>위 5-1의 두 단계 지시문은 아직 시험하지 않았습니다.</p>
+<h3 id="s217">5-4. 검토 점검표</h3>
+<ul><li>☐ 날짜·시간·숫자가 원문과 같은가</li><li>☐ 사람 이름·기관명이 같은가</li><li>☐ 없던 내용이 생기지 않았는가</li><li>☐ 말투가 공문체로 통일됐는가</li><li>☐ 마지막 문장까지 다 나왔는가</li></ul>
+<h3 id="s225">5-5. 길이 제한</h3>
+<p>노트9 AI는 한 번에 2048토큰까지만 담습니다. A4 반 장 정도씩 나눠 넣는 것을 권합니다.</p>
+<h3 id="s229">5-6. 파일 첨부와 저장</h3>
+<div class="tw"><table><tr><th></th><th>텔레그램 봇</th><th>브라우저</th></tr><tr><td>파일 첨부</td><td>안 됨</td><td>짧은 글 파일은 될 것으로 예상 (미확인)</td></tr><tr><td>사진·음성</td><td>안 됨</td><td>안 될 것으로 예상</td></tr><tr><td>저장</td><td>복사</td><td>복사 후 메모장</td></tr></table></div>
+<h3 id="s237">5-7. 전용 창과 협업</h3>
+<ul><li>"붙여 넣기 → 다듬기 버튼 → 복사" 창은 만들 수 있지만 아직 만들지 않았습니다.</li><li>간단한 협업(작성→검토→수정)은 헤르메스 없이 작은 프로그램으로 됩니다.</li><li>같은 작은 AI가 역할만 바꾸므로 실수를 못 잡을 수 있습니다.</li><li>알아서 계획하고 도구를 쓰는 협업은 에이전트 프로그램과 더 강한 AI가 필요합니다.</li></ul>
+<h2 id="s244">6. S24 울트라에 직접 설치 (미확인)</h2>
+<h3 id="s246">6-1. 왜 좋은가</h3>
+<p>대화가 폰 밖으로 나갈 필요가 없고, 노트9 설정이 필요 없습니다. 12GB 메모리라 더 큰 E4B를 시도할 만합니다. 속도는 노트9보다 빠를 것으로 예상합니다.</p>
+<h3 id="s250">6-2. 설치</h3>
+<ol><li>Play 스토어에서 <b>Google AI Edge Gallery</b>(제작자 Google)를 설치합니다.</li><li>저장 공간을 10GB 정도 비워 둡니다.</li><li>와이파이에서 <b>Gemma-4-E4B-it</b>를 받습니다.</li><li>AI Chat에서 모델을 고릅니다. 가속 설정이 있으면 GPU를 먼저 씁니다.</li></ol>
+<p>앱 메뉴 이름은 버전에 따라 다를 수 있습니다.</p>
+<h3 id="s259">6-3. 확인</h3>
+<ol><li>비행기 모드를 켭니다.</li><li>5-2 예문을 보냅니다.</li><li>답이 나오면 폰 안에서 처리한 것입니다.</li></ol>
+<p>폰이 뜨거워지거나 앱이 꺼지면 E2B로 바꿉니다.</p>
+<h3 id="s267">6-4. 갤럭시 AI와 비교</h3>
+<div class="tw"><table><tr><th>항목</th><th>Gemma 4 E4B</th><th>갤럭시 AI</th></tr><tr><td>정체</td><td>AI 모델</td><td>삼성의 기능 묶음</td></tr><tr><td>처리 위치</td><td>폰 안</td><td>기능에 따라 폰 또는 서버</td></tr><tr><td>비행기 모드</td><td>됨</td><td>일부만</td></tr><tr><td>쓰는 법</td><td>앱에 붙여 넣기</td><td>키보드·메모에서 바로</td></tr><tr><td>지시</td><td>자유</td><td>정해진 선택지 위주</td></tr><tr><td>통화 통역</td><td>없음</td><td>있음</td></tr><tr><td>다듬기 품질</td><td>직접 비교 필요</td><td>직접 비교 필요</td></tr></table></div>
+<p><b>설정 → Galaxy AI</b>에서 "휴대전화에서만 데이터 처리"(비슷한 이름)를 켜면 서버 처리를 줄일 수 있습니다. 일부 기능은 안 될 수 있습니다.</p>
+<h2 id="s281">7. 보안</h2>
+<h3 id="s283">7-1. 길마다 대화가 가는 곳</h3>
+<div class="tw"><table><tr><th>방법</th><th>가는 곳</th></tr><tr><td>S24에서 직접 (비행기 모드)</td><td>폰 안</td></tr><tr><td>브라우저 → 노트9</td><td>내 기기와 Tailscale 통로</td></tr><tr><td>텔레그램 봇</td><td>텔레그램 서버 + 노트9</td></tr><tr><td>서버의 작은 AI</td><td>빌린 서버</td></tr><tr><td>외부 AI를 쓰는 에이전트 (Claude·GPT)</td><td>서버 + AI 회사</td></tr></table></div>
+<p>텔레그램의 일반 대화와 봇 대화는 종단 간 암호화가 아닙니다. '비밀 대화'만 해당됩니다.</p>
+<p><span class="muted">용어: 종단 간 암호화는 보내는 사람과 받는 사람만 내용을 볼 수 있는 방식입니다.</span></p>
+<h3 id="s297">7-2. 내가 챙길 것</h3>
+<ul><li>☐ 텔레그램 봇 방에 비밀 내용 쓰지 않기</li><li>☐ 크롬의 번역·글쓰기 확장 프로그램 끄기 (<code>chrome://extensions</code>)</li><li>☐ 폰 키보드의 AI·클라우드 기능 확인</li><li>☐ 끝나면 대화 기록과 클립보드 지우기</li><li>☐ 메모 앱의 클라우드 동기화 확인</li><li>☐ Tailscale 계정 2단계 인증</li><li>☐ 폰 화면 잠금</li><li>☐ 업무 문서는 소속 기관 보안 규정 확인</li></ul>
+<h3 id="s308">7-3. 점검할 것</h3>
+<ul><li>☐ AI 서버가 기기 안(127.0.0.1)에서만 열려 있는가</li><li>☐ SSH는 열쇠 로그인만 허용하는가</li><li>☐ 밖에서 응답하는 번호가 필요한 것뿐인가</li><li>☐ 방화벽이 켜져 있는가</li><li>☐ 텔레그램 같은 외부 연결이 켜져 있지 않은가</li></ul>
+<h3 id="s316">7-4. 서버에서 하지 말 것</h3>
+<div class="note">홈페이지가 돌아가는 서버에서 "모두 막고 Tailscale만 허용"하는 방화벽 명령을 그대로 실행하지 마세요. 홈페이지가 안 열리거나 접속이 막힐 수 있습니다.</div>
+<h2 id="s320">8. 어디에 무엇을 둘까</h2>
+<div class="tw"><table><tr><th>구성</th><th>판단</th></tr><tr><td>S24에 직접</td><td>공문처럼 혼자 하는 일에 먼저 시험</td></tr><tr><td>노트9 AI만</td><td>지금 되는 비밀 대화</td></tr><tr><td>노트9에 헤르메스</td><td>권하지 않음. 느리고 설치 시험 필요</td></tr><tr><td>서버 헤르메스 + 서버 AI</td><td>서버까지 나감</td></tr><tr><td>서버 헤르메스 + Claude·GPT</td><td>협업에 좋지만 비밀 대화 금지</td></tr><tr><td>메인 PC AI</td><td>더 큰 모델 가능. PC가 켜져 있어야 함</td></tr></table></div>
+<p>서버 시험에서 헤르메스의 도구를 모두 켜면 첫 질문이 233초 걸리고 외부 검색이 일어났으며, 모두 끄면 29초였습니다 (글쓴이의 시험 기록).</p>
+<h2 id="s333">9. 안 될 때</h2>
+<div class="tw"><table><tr><th>증상</th><th>원인</th><th>해결</th></tr><tr><td>폰에서 "연결을 거부"</td><td>18110 공유 설정 전</td><td>3-1 실행</td></tr><tr><td><code>Host key verification failed</code></td><td>노트9 확인 기록 파일을 지정 안 함</td><td><code>UserKnownHostsFile</code> 옵션 넣기</td></tr><tr><td>통로 창이 멈춘 것 같음</td><td>정상</td><td>창을 그대로 두기</td></tr><tr><td><code>localhost:18110</code>이 안 열림</td><td>통로 창을 닫았거나 AI가 꺼짐</td><td>2-2 다시, 4-4 확인</td></tr><tr><td>주소 이름이 안 열림</td><td>Tailscale 꺼짐</td><td>앱 켜기</td></tr><tr><td>봇이 답이 없음</td><td>봇 또는 AI 꺼짐</td><td>아래 상태 확인</td></tr></table></div>
+<p>상태 확인:</p>
+<div class="code"><pre>ssh.exe -i "열쇠파일_경로" 사용자@노트9주소 'sh ~/slm_bot/status.sh'</pre><button class="copy" type="button">복사</button></div>
+<h2 id="s350">10. 시행착오와 바로잡은 것</h2>
+<div class="tw"><table><tr><th>처음 안내</th><th>실제</th><th>배운 점</th></tr><tr><td>모델 서버 8080번</td><td>노트9 홈페이지가 사용 중. 실제 AI는 18110</td><td>번호 겹침부터 확인</td></tr><tr><td><code>sudo apt install</code></td><td>노트9는 Alpine 계열이라 동작 안 함</td><td>리눅스 종류 확인</td></tr><tr><td><code>iptables</code>만으로 차단</td><td>IPv6는 따로 <code>ip6tables</code> 필요</td><td>두 방식 모두</td></tr><tr><td>허용 규칙을 뒤에 추가</td><td>차단 뒤에 붙으면 효과 없음</td><td>순서가 중요</td></tr><tr><td>윈도우에서 한 곳만 허용</td><td>차단 규칙이 우선</td><td>방화벽마다 다름</td></tr><tr><td>서버에 "나중에 AI를 올리면"</td><td>이미 올라가 있었음</td><td>말하기 전에 확인</td></tr><tr><td><code>stop.sh</code>로 봇 끄기</td><td>AI까지 꺼짐</td><td>스크립트를 먼저 읽기</td></tr><tr><td>AI: "텔레그램은 종단 간 암호화"</td><td>일반·봇 대화는 아님</td><td>작은 AI 답은 검증</td></tr></table></div>
+<h2 id="s363">11. 다음 할 일</h2>
+<ul><li>☐ S24 울트라에 AI Edge Gallery + E4B 설치, 비행기 모드 시험</li><li>☐ 같은 예문으로 갤럭시 AI와 비교</li><li>☐ 필요하면 노트9 18110 공유</li><li>☐ 필요하면 전용 공문 다듬기 창 설계</li></ul>
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.parentElement.querySelector('pre');
+    var text = pre.innerText;
+    function ok(){
+      btn.textContent = '복사됨'; btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = '복사'; btn.classList.remove('done'); }, 1500);
+    }
+    function fallback(){
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = '선택됨';
+      setTimeout(function(){ btn.textContent = '복사'; }, 1800);
+    }
+    try {
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } catch (e) { fallback(); }
+  });
+});
+</script>
+</body></html>

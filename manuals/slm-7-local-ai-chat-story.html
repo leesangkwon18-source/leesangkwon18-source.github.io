@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>내 AI랑 몰래 얘기하기, 그날의 대화 정리</title><style>
+/* 레이아웃: 좁은 단일 열. 구성 비교 → 공통 단계 → 구성별 단계 → 위험 정리. 명령어 블록마다 복사 버튼 */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#14202e; --muted:#566476;
+  --line:#d6dce5; --accent:#1f5fbf; --accent-ink:#ffffff;
+  --b:#0f7a6b; --c:#7a4fb0; --d:#a0620a; --e:#8a94a3;
+  --code-bg:#101a28; --code-ink:#dbe6f5; --warn:#a4380f; --warn-bg:#fdeee7;
+  --font-body:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1621; --surface:#162231; --ink:#e4ebf4; --muted:#9aa9bc;
+    --line:#2a3a4e; --accent:#6aa4f5; --accent-ink:#0b1420;
+    --b:#4cc2ad; --c:#b794ea; --d:#e0a45a; --e:#8a94a3;
+    --code-bg:#0a121c; --code-ink:#d3e0f2; --warn:#f2a07c; --warn-bg:#33201a;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1621; --surface:#162231; --ink:#e4ebf4; --muted:#9aa9bc;
+  --line:#2a3a4e; --accent:#6aa4f5; --accent-ink:#0b1420;
+  --b:#4cc2ad; --c:#b794ea; --d:#e0a45a; --e:#8a94a3;
+  --code-bg:#0a121c; --code-ink:#d3e0f2; --warn:#f2a07c; --warn-bg:#33201a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);line-height:1.65;font-size:16px}
+h1,h2,h3{text-wrap:balance;line-height:1.3;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>
+.wrap{max-width:780px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:20px}
+header h1{font-size:1.7rem;font-weight:700}
+header p{margin:8px 0 0;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:600px){.cmp{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;border-top:4px solid var(--k)}
+.card h2{font-size:1.02rem;font-weight:700;margin-bottom:8px}
+.card ul{margin:0;padding-left:18px;font-size:.92rem}
+.card li{margin-bottom:3px}
+.tag{font-family:var(--font-mono);font-size:.8rem;font-weight:500;color:var(--k);border:1px solid var(--k);border-radius:4px;padding:0 6px;margin-right:6px}
+.k-a{--k:var(--accent)} .k-b{--k:var(--b)} .k-c{--k:var(--c)} .k-d{--k:var(--d)} .k-e{--k:var(--e)}
+.k-f{--k:#b4234a} .k-g{--k:#2b7a2b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .k-f{--k:#f08aa6} :root:not([data-theme="light"]) .k-g{--k:#8ccf6e}}
+:root[data-theme="dark"] .k-f{--k:#f08aa6} :root[data-theme="dark"] .k-g{--k:#8ccf6e}
+.pick{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:12px 16px;font-size:.95rem}
+</style><style>
+.group{font-size:.85rem;font-weight:600;letter-spacing:.02em;color:var(--muted);margin:10px 0 -8px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 16px;display:flex;flex-direction:column;gap:12px;border-left:4px solid var(--k,var(--line))}
+.step h2{font-size:1.12rem;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.num{font-family:var(--font-mono);font-size:.85rem;color:var(--k,var(--accent));border:1px solid var(--k,var(--accent));border-radius:4px;padding:0 6px;flex:none}
+.step p{margin:0}
+.step ul{margin:0;padding-left:20px}
+.muted{color:var(--muted);font-size:.93rem}
+.code{position:relative;background:var(--code-bg);border-radius:6px}
+.code pre{margin:0;padding:14px 76px 14px 14px;overflow-x:auto;font-family:var(--font-mono);font-size:.86rem;line-height:1.6;color:var(--code-ink);white-space:pre}
+.copy{position:absolute;top:8px;right:8px;font:inherit;font-size:.8rem;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:5px;padding:5px 11px;cursor:pointer;min-width:58px}
+.copy:focus-visible{outline:2px solid var(--code-ink);outline-offset:2px}
+.copy.done{background:#2e8b57;color:#fff}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:6px;padding:10px 12px;font-size:.93rem}
+code.i{font-family:var(--font-mono);font-size:.88em;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+</style><style>
+table{border-collapse:collapse;width:100%;font-size:.93rem;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tw{overflow-x:auto} .wrap{gap:14px} .wrap p,.wrap ul,.wrap ol{margin:0}
+.wrap h2{font-size:1.3rem;margin-top:22px;padding-bottom:6px;border-bottom:2px solid var(--accent)}
+.wrap h3{font-size:1.08rem;margin-top:8px}
+p code,li code,td code{font-family:var(--font-mono);font-size:.86em;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+.toc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.toc a{display:block;color:var(--accent)}
+</style></head><body><div class="wrap">
+<header><h1>내 AI랑 몰래 얘기하기, 그날의 대화 정리</h1></header>
+<nav class="toc"><b>차례</b><a href="#s6">시작은 이거였죠: "대화가 절대 밖으로 나가면 안 돼"</a><a href="#s14">"텔레그램 안 쓰면 되지?"</a><a href="#s25">드디어 성공: PC에서 노트9 AI랑 대화</a><a href="#s41">재미있는 실수: AI가 텔레그램을 잘못 알고 있었어요</a><a href="#s45">"문은 잘 잠겼어?"</a><a href="#s49">"울트라폰에서도 하고 싶어"</a><a href="#s59">"텔레그램처럼 하나 만들면 안 돼? 협업도!"</a><a href="#s66">공문 다듬기 시험, 꽤 괜찮았어요</a><a href="#s72">그리고 반전: "S24 울트라에 직접 깔면?"</a><a href="#s88">한 줄 결론</a><a href="#s92">다음에 해 볼 것</a></nav>
+<p>2026년 12월 8일 새벽에 나눈 이야기를 편하게 다시 풀었어요. 순서대로 읽으면 "아, 그래서 그랬구나" 하실 거예요.</p>
+<div class="note">명령의 <code>열쇠파일_경로</code>, <code>사용자</code>, <code>노트9주소</code>, <code>노트9이름</code>은 자리 표시입니다. 자기 기기의 값으로 바꿔 넣으세요. </div>
+<h2 id="s6">시작은 이거였죠: "대화가 절대 밖으로 나가면 안 돼"</h2>
+<p>텔레그램으로 얘기하면 편하지만, 글이 텔레그램 회사 서버를 지나가고 거기에 남아요. Claude나 GPT를 연결해 쓰면 질문이 그 회사로 가고요.</p>
+<p>그래서 답은 <b>내 기기 안에 있는 작은 AI(SLM)</b> 였어요. 노트9에는 이미 Gemma 4 E2B가 올라가 있고요.</p>
+<p><span class="muted">용어: SLM은 휴대폰이나 PC에서 돌릴 수 있는 작은 AI예요.</span></p>
+<h2 id="s14">"텔레그램 안 쓰면 되지?"</h2>
+<p>네, 그런데 길이 두 개라는 걸 기억하면 돼요.</p>
+<div class="code"><pre>길 1: 텔레그램 → 텔레그램 회사 → 노트9 AI   (회사에 남아요)
+길 2: 브라우저 ──암호화 통로──→ 노트9 AI    (회사를 안 거쳐요)</pre><button class="copy" type="button">복사</button></div>
+<p>노트9 텔레그램 봇이 켜져 있어도 길 2로 한 얘기는 텔레그램에 안 남아요. 다만 <b>봇 대화방에 쓴 글은 남아요.</b></p>
+<h2 id="s25">드디어 성공: PC에서 노트9 AI랑 대화</h2>
+<p>PowerShell에서 통로를 열고(창은 닫지 마세요),</p>
+<div class="code"><pre>ssh.exe -N -L 18110:127.0.0.1:18110 -i "열쇠파일_경로" 사용자@노트9주소</pre><button class="copy" type="button">복사</button></div>
+<p>브라우저에 이 주소를 넣으면 끝!</p>
+<div class="code"><pre>http://localhost:18110</pre><button class="copy" type="button">복사</button></div>
+<p>초당 2토큰쯤이라 느긋하게 기다려야 해요. "3줄 이내로" 하고 붙이면 훨씬 낫고요.</p>
+<h2 id="s41">재미있는 실수: AI가 텔레그램을 잘못 알고 있었어요</h2>
+<p>"텔레그램이 뭐야?" 했더니 종단 간 암호화로 안전하다고 했죠. 일반 대화와 봇 대화는 <b>그렇지 않아요.</b> '비밀 대화'를 따로 시작해야만 해당돼요. 작은 AI는 그럴듯하게 틀리니까, 중요한 건 꼭 확인!</p>
+<h2 id="s45">"문은 잘 잠겼어?"</h2>
+<p>AI를 켰으면 문단속도 해야죠. AI는 기기 안에서만 열고, SSH는 열쇠 로그인만 쓰고, 방화벽을 확인하세요. 홈페이지가 돌아가는 서버라면 손님 문까지 잠그지 않게 조심!</p>
+<h2 id="s49">"울트라폰에서도 하고 싶어"</h2>
+<p>PC에서 설정 명령을 <b>한 번</b> 실행하면 폰 브라우저로 <code>http://노트9이름:18110</code>이 열려요. 폰에는 PowerShell이 필요 없어요. "연결 거부"가 떴던 건 이 명령을 아직 안 해서였어요. (글쓴이는 아직 실행해 보지 않았어요.)</p>
+<div class="code"><pre>ssh.exe -t -i "열쇠파일_경로" 사용자@노트9주소 'sudo tailscale serve --bg --http=18110 http://127.0.0.1:18110 &amp;&amp; sudo tailscale serve status'</pre><button class="copy" type="button">복사</button></div>
+<p>열리면 크롬 메뉴의 '홈 화면에 추가'나 즐겨찾기 폴더로 편하게 쓰면 돼요.</p>
+<h2 id="s59">"텔레그램처럼 하나 만들면 안 돼? 협업도!"</h2>
+<p>만들 수 있어요. 내 서버도 있으니까요. 다만 <b>서버는 우체국이고, 똑똑함은 AI 두뇌</b>예요. 노트9에는 작은 두뇌만 들어가요.</p>
+<ul><li>공문 다듬기 같은 간단한 일은 헤르메스 없이 돼요.</li><li>여러 AI가 알아서 일하는 협업은 외부 AI를 쓰는 에이전트 팀이 맡는 게 맞아요. 대신 내용이 외부 AI 회사로 가요.</li></ul>
+<h2 id="s66">공문 다듬기 시험, 꽤 괜찮았어요</h2>
+<p>"기원드립니다 → 기원합니다", "바라겠습니다 → 바랍니다"로 고치고 날짜와 시간은 그대로 뒀어요. 캡처할 때는 아직 쓰는 중이라 마지막 문장은 확인 못 했어요.</p>
+<p>입력창에 번역 확장 프로그램(DeepL로 보임) 아이콘이 떠 있었어요. <b>비밀 글을 쓸 땐 꺼 두세요.</b></p>
+<h2 id="s72">그리고 반전: "S24 울트라에 직접 깔면?"</h2>
+<p>이게 제일 깔끔할 수 있어요. 폰 안에서 다 처리하니까 노트9 설정도, 새 대화창 개발도 필요 없을지 몰라요.</p>
+<ol><li>Play 스토어에서 <b>Google AI Edge Gallery</b> 설치</li><li>와이파이에서 <b>Gemma 4 E4B</b> 받기</li><li><b>비행기 모드</b>로 공문 예문 시험</li></ol>
+<p>갤럭시 AI는 편하지만 기능에 따라 서버로 보내요. 설정 → Galaxy AI에서 "휴대전화에서만 데이터 처리"를 켜 보세요.</p>
+<div class="tw"><table><tr><th></th><th>Gemma 4 E4B</th><th>갤럭시 AI</th></tr><tr><td>처리 위치</td><td>폰 안</td><td>폰 또는 서버</td></tr><tr><td>편리함</td><td>붙여 넣기</td><td>키보드에서 바로</td></tr><tr><td>지시</td><td>자유롭게</td><td>정해진 기능 위주</td></tr></table></div>
+<h2 id="s88">한 줄 결론</h2>
+<p><b>평소엔 편한 걸 쓰고, 새면 안 되는 글만 비행기 모드의 Gemma.</b> 그리고 업무 공문은 개인 기기에서 다뤄도 되는지 소속 기관 규정을 먼저 확인하세요.</p>
+<h2 id="s92">다음에 해 볼 것</h2>
+<ul><li>☐ S24 울트라에 AI Edge Gallery 설치하고 예문 시험</li><li>☐ 갤럭시 AI와 결과 비교</li><li>☐ 필요하면 노트9 18110 공유 설정</li></ul>
+</div>
+<script>
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var pre = btn.parentElement.querySelector('pre');
+    var text = pre.innerText;
+    function ok(){
+      btn.textContent = '복사됨'; btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = '복사'; btn.classList.remove('done'); }, 1500);
+    }
+    function fallback(){
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = '선택됨';
+      setTimeout(function(){ btn.textContent = '복사'; }, 1800);
+    }
+    try {
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } catch (e) { fallback(); }
+  });
+});
+</script>
+</body></html>

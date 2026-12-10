@@ -1,0 +1,126 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>갤럭시 노트9(리눅스)에 헤르메스 에이전트 설치하기 — 폰 안의 작은 AI로 텔레그램 대화</title>
+<style>body{font-family:system-ui,"Malgun Gothic",sans-serif;max-width:900px;margin:0 auto;padding:16px;line-height:1.65;color:#1a1a1a}
+h1{font-size:1.6rem}h2{margin-top:2rem;border-bottom:2px solid #ddd;padding-bottom:4px}h3{margin-top:1.4rem}
+code{background:#f1f1f1;padding:1px 4px;border-radius:3px;font-family:Consolas,monospace;font-size:.92em}
+.code{position:relative;margin:10px 0}.code pre{background:#1e1e1e;color:#eee;padding:12px 14px;border-radius:6px;overflow:auto}.code code{background:none;color:inherit;padding:0}
+.copy{position:absolute;top:6px;right:6px;font-size:.8rem;padding:3px 10px;border:0;border-radius:4px;background:#3b82f6;color:#fff;cursor:pointer}.copy.ok{background:#16a34a}
+.tw{overflow:auto}table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95rem}th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top;text-align:left}th{background:#f3f4f6}
+blockquote{margin:10px 0;padding:8px 12px;border-left:4px solid #bbb;background:#fafafa}blockquote.gloss{border-left-color:#f59e0b;background:#fffbeb;font-size:.93rem}
+figure{margin:12px 0}img{max-width:100%;border:1px solid #ddd}figcaption{font-size:.85rem;color:#555}</style></head><body>
+<h1>갤럭시 노트9(리눅스)에 헤르메스 에이전트 설치하기 — 폰 안의 작은 AI로 텔레그램 대화</h1>
+<p>2026년 12월 8~9일에 실제로 한 작업을 비전공자용으로 정리했다. 세부 시간순 기록은 <code>SLM_노트9_매뉴얼재료_20261206.md</code> 25장에 있다.</p>
+<h2>0. 결과 먼저</h2>
+<ul><li>노트9 안에서 AI 모델(Gemma 4 E2B)과 헤르메스가 돌고, 텔레그램에서 대화된다. 대화를 외부 AI 회사로 보내지 않는다(텔레그램 서버는 거친다).</li><li>새로 시작한 첫 답 3분 38초, 이어지는 답 10초~2분 30초(답 길이에 따라). 답 쓰기 약 1.9토큰/초.</li><li>남은 메모리 약 3.9GB(헤르메스 설치 전 4.9GB), 대기 온도 30℃대, 답할 때 60℃ 안팎(연속 시험 때 최고 68~71℃), 홈페이지는 내내 정상. 저장 공간(시스템 칸)은 정리 후 37%(19장).</li><li>파이썬 봇은 답을 시작하면 <code>⏳</code>, 끝나면 <code>✅ 답변 끝</code>을 보여 준다(16장). 길이 제한에 걸리면 <code>✂</code> 표시가 뜬다(20장).</li><li>한계: 길면 느리다. 말하지 않은 내용을 덧붙일 때가 있다. 여행 노선 같은 사실 정보는 약하다. 인터넷 검색은 꺼 두었다. 하루 이상 연속 사용은 아직 확인하지 않았다.</li><li>재부팅하면 약 2분 뒤 저절로 다시 켜진다(9-1). 모델 두 개를 동시에 돌리는 것은 온도 때문에 안 된다(14).</li></ul>
+<p>용어 설명: <strong>모델</strong> — AI의 두뇌 파일. <strong>헤르메스 에이전트</strong> — 모델에 대화 기억·도구를 붙여 주는 프로그램. <strong>토큰</strong> — 글을 쪼갠 조각.</p>
+<h2>1. 시행착오 (가장 먼저 읽을 것)</h2>
+<div class="tw"><table><thead><tr><th>무슨 일</th><th>왜</th><th>어떻게 넘었나</th></tr></thead><tbody><tr><td>&quot;헤르메스는 폰에 무리&quot;라고 예상</td><td>긴 지시문과 64,000 문맥 요구</td><td>설치 전에 문맥만 키워 먼저 측정 → 도구를 끄면 가능</td></tr><tr><td>첫 답이 3분 기준을 넘김</td><td>첫 만남 안내 때문에 답이 438자로 길었음</td><td>두 번째 질문부터 10초대 확인</td></tr><tr><td>BotFather 이름 칸에 사용자 이름 입력</td><td>질문 순서 착각</td><td>다음 질문에 한 번 더 입력하면 됨</td></tr><tr><td>비교 질문을 서버봇에 보냄</td><td>대화 목록에 비슷한 봇이 3개</td><td>대화창 위 이름 확인</td></tr><tr><td>파이썬 봇을 &quot;자세하게&quot;로 바꾸니 5분 23초, 중간에 잘림, <code>**</code> 기호 노출</td><td>최대 600토큰, 꾸밈 기호 미변환</td><td>미해결(되돌릴지 결정 대기)</td></tr><tr><td>긴 명령으로 파일을 올리다 접속 끊김</td><td>명령 줄이 길었던 것으로 추정</td><td>바뀌지 않은 것 확인 → 표준입력으로 올리고 해시 비교</td></tr><tr><td>&quot;번갈아 쓰면 느려진다&quot;는 안내가 틀림</td><td>추정으로 말함</td><td>로그에서 99% 재사용 확인 후 정정</td></tr><tr><td>답이 사라졌다 나타남</td><td>써지는 대로 보여 주기의 화면 다시 그리기(추정)</td><td>그대로 둠. <code>transport: edit</code>가 대안</td></tr><tr><td>완료 표시가 ✅일 것이라고 안내했는데 👍였음</td><td>확인 전에 말함</td><td>화면을 보고 정정</td></tr><tr><td>둘째 모델을 같이 돌리자 12.7초 만에 71℃</td><td>큰 코어 4개가 모두 일함</td><td>안전장치가 자동 종료. 노트9에서는 보류</td></tr></tbody></table></div>
+<h2>2. 준비물</h2>
+<ul><li>리눅스(postmarketOS)를 올린 노트9, 6GB 메모리. 모델 파일과 <code>llama-server</code>가 이미 있어야 한다(24장).</li><li>PC(Windows PowerShell)와 노트9 접속 열쇠. 텔레그램 계정.</li><li>빈 공간: 설치 폴더 1.4GB(캐시 포함), 시스템 칸 약 150MB.</li></ul>
+<p>접속 명령(PC PowerShell):</p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>ssh.exe -i $env:USERPROFILE\.ssh\id_ed25519_note9linux -o UserKnownHostsFile=$env:USERPROFILE\.ssh\known_hosts_note9linux user@note9linux</code></pre></div>
+<p>용어 설명: <strong>SSH</strong> — 다른 컴퓨터에 안전하게 접속해 명령하는 방법.</p>
+<h2>3. 설치 전 측정 (실패하면 설치하지 않는다)</h2>
+<p>헤르메스는 문맥 64,000 미만을 거부한다. <code>measure_ctx65536.sh</code>가 모델을 65536으로 켜서 약 900토큰 질문을 재고, 끝나면 원래 봇을 다시 켠다. 우리 결과: 첫 답 95초, 메모리 최저 여유 4.5GB, 59℃. 중단 기준: 여유 1GB 미만, 70℃ 초과, 홈페이지 오류, 첫 답 3분 초과.</p>
+<h2>4. 전용 계정 만들기 (안전)</h2>
+<p>헤르메스는 설정에 따라 파일을 읽고 명령을 실행할 수 있다. 홈페이지 자료를 가진 계정에서 돌리지 않는다.</p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>ssh.exe -t -i $env:USERPROFILE\.ssh\id_ed25519_note9linux -o UserKnownHostsFile=$env:USERPROFILE\.ssh\known_hosts_note9linux user@note9linux &quot;sudo sh /home/user/slm_bot/run/make_account_slmh.sh&quot;</code></pre></div>
+<p>(스크립트 <code>make_account_slmh.sh</code>를 먼저 폰에 올려 둔다. 비밀번호는 본인이 직접 입력.) 만든 뒤 확인: <code>slmh</code>는 홈페이지 자료·다른 봇 토큰·접속 열쇠를 <strong>못 읽고</strong>, 모델 파일과 전용 폴더만 쓴다.</p>
+<p>용어 설명: <strong>sudo</strong> — 관리자 권한으로 실행. <strong>계정 분리</strong> — 문제가 생겨도 다른 자료에 닿지 못하게 하는 것.</p>
+<h2>5. 부품 설치</h2>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>ssh.exe -t -i $env:USERPROFILE\.ssh\id_ed25519_note9linux -o UserKnownHostsFile=$env:USERPROFILE\.ssh\known_hosts_note9linux user@note9linux &quot;sudo apk add uv python3-dev&quot;</code></pre></div>
+<p>받기 69MB, 설치 후 153MB. 다른 부품이 지워지거나 올라간다고 나오면 멈춘다.</p>
+<h2>6. 헤르메스 설치</h2>
+<p><code>slmh</code> 계정에서 <code>install_hermes_note9.sh</code> 실행. v0.23.6을 받아 <code>/home/user/k9data/hermes_note9/</code> 안에만 설치한다(35초, 79개 부품, <code>rust</code> 불필요). 설정·캐시·임시 폴더를 모두 이 안으로 지정해야 계정 홈에 흔적이 남지 않는다. 공식 한 줄 설치기는 쓰지 않는다.</p>
+<h2>7. 텔레그램 봇과 토큰</h2>
+<ol><li><code>@BotFather</code>(파란 체크)에 <code>/newbot</code> → 화면 이름 → <code>bot</code>으로 끝나는 사용자 이름.</li><li>PC에서 숨김 입력:</li></ol>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>pwsh -File &quot;D:\작업폴더\SLM_시험_모델\노트9_봇_C안\헤르메스_토큰입력_숨김.ps1&quot;</code></pre></div>
+<p>토큰은 채팅·캡처에 남기지 않는다. 노출되면 BotFather <code>/revoke</code>.</p>
+<h2>8. 설정 (slmh 계정, 전용 폴더에서)</h2>
+<p>먼저 <code>export HERMES_HOME=/home/user/k9data/hermes_note9/data</code>.</p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>.venv/bin/python hermes-agent/hermes config set model.provider custom
+.venv/bin/python hermes-agent/hermes config set model.base_url http://127.0.0.1:18110/v1
+.venv/bin/python hermes-agent/hermes config set model.default gemma-4-E2B-it-Q4_K_M.gguf
+.venv/bin/python hermes-agent/hermes config set model.context_length 65536
+.venv/bin/python hermes-agent/hermes tools disable --platform telegram web browser terminal file code_execution vision image_gen tts delegation cronjob computer_use connections clarify skills todo memory session_search
+.venv/bin/python hermes-agent/hermes config set streaming.enabled true</code></pre></div>
+<p><code>tools list --platform telegram</code>에서 켜진 도구가 0개여야 한다. 마지막 줄은 답을 써지는 대로 보여 주는 설정(선택).</p>
+<h2>9. 켜기·끄기·재부팅 후</h2>
+<p><strong>순서가 중요하다. 모델을 먼저, 반드시 65536으로.</strong></p>
+<p><code>user</code> 계정:</p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>sh ~/slm_bot/start_65536.sh</code></pre></div>
+<p><code>slmh</code> 계정:</p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>sh /home/user/k9data/hermes_note9/hermes_start.sh</code></pre></div>
+<ul><li>끄기: <code>slmh</code>에서 <code>hermes_stop.sh</code>, <code>user</code>에서 <code>sh ~/slm_bot/stop.sh</code>(모델과 파이썬 봇 함께 꺼짐).</li><li><strong>주의:</strong> <code>start.sh</code>(문맥 2048)로 켜면 헤르메스가 거부한다.</li><li>상태: <code>sh ~/slm_bot/status.sh</code>.</li></ul>
+<h2>9-1. 자동 시작 (12-09 01:06 등록, 지금은 이 방식)</h2>
+<p><code>autostart/install_autostart.sh</code>를 sudo로 한 번 실행했다. OpenRC 서비스 <code>slm-model</code>·<code>slm-pybot</code>·<code>slm-hermes</code>가 부팅 때 홈페이지 200 확인 후 켜지고, 꺼지면 다시 켠다(10분에 10번까지). <strong>이제 위의 start/stop 스크립트를 쓰지 말고</strong> 아래를 쓴다(직접 <code>kill</code>해도 다시 켜진다).</p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>sudo rc-service slm-hermes restart
+sudo rc-service slm-model stop</code></pre></div>
+<p>되돌리기: <code>sudo sh /home/user/slm_bot/autostart/install_autostart.sh remove</code>. 상태 확인 <code>sh ~/slm_bot/status.sh</code>는 그대로 쓴다. 설치 때 나온 <code>swap is the name of a real and virtual service</code>는 기존 시스템 구성의 안내로, 서비스 3개는 모두 정상 시작. 재부팅 시험 합격(12-09 01:10): 약 2분 뒤 홈페이지 200·k9data 연결·터널·Tailscale·모델·파이썬 봇·헤르메스(01:10:45 텔레그램 연결)가 저절로 켜짐, 가용 4410MB, 33℃.</p>
+<h2>10. 사용법</h2>
+<ul><li>첫 질문과 <code>/new</code> 직후는 몇 분 기다린다. 기다리는 동안 다시 보내지 않는다.</li><li>&quot;No home channel&quot; 영어 안내, 이름·직업을 알려 달라는 첫 안내는 무시해도 된다.</li><li>남에게 보낼 글은 읽고 보낸다.</li></ul>
+<h2>11. 원복 (삭제는 목록 확인 후)</h2>
+<p>헤르메스 끄기 → <code>/home/user/k9data/hermes_note9/</code> 삭제 → <code>sudo deluser slmh</code>와 <code>/home/slmh</code> 삭제 → <code>sudo apk del uv python3-dev</code> → BotFather <code>/deletebot</code> → 모델을 <code>start.sh</code>로 켜고 파이썬 봇·홈페이지 확인.</p>
+<h2>12. 속도 비교 (같은 모델)</h2>
+<div class="tw"><table><thead><tr><th></th><th>노트9</th><th>서버(VPS)</th></tr></thead><tbody><tr><td>답 쓰기</td><td>1.9토큰/초</td><td>0.46~1.07토큰/초</td></tr><tr><td>긴 지시문 읽기</td><td>약 12토큰/초</td><td>34~50토큰/초(12-05)</td></tr></tbody></table></div>
+<p>서버가 쓰기에서 느린 원인은 추정만 있고 서버봇 방에 연구를 넘겼다.</p>
+<h2>13. 답이 끝났는지 표시하기 (12-09 01:16)</h2>
+<ul><li>내 질문에 👀(처리 중) → ✅(끝): 전용 폴더 <code>data/.env</code>에 <code>TELEGRAM_REACTIONS=true</code> 한 줄 추가.</li><li>답 끝에 걸린 시간: <code>config.yaml</code>의 <code>display.platforms.telegram.runtime_footer</code>에 <code>enabled: true</code>, <code>fields: [latency]</code>.</li><li>원본 <code>data/config.yaml.before_footer_20261209</code>. 원복: 사본 복사, <code>.env</code>의 그 줄 삭제 후 재시작.</li><li>자동 시작 상태에서는 <code>slmh</code>가 게이트웨이 프로세스를 끄면(<code>kill $(cat gateway.pid)</code>) 15초 뒤 저절로 다시 켜져 <strong>관리자 비밀번호 없이 재시작</strong>된다.</li><li>01:16:57 재연결, 홈페이지 200. 화면 표시 확인은 아직.</li><li><strong>화면 확인(01:18~01:25): 정상.</strong> 완료 반응은 ✅가 아니라 <strong>👍</strong>로 보인다(사전 설명 정정). 시간 줄 <code>4m05s</code>, <code>2m32s</code> 표시.</li><li>재부팅 뒤 첫 질문(17×23)은 4분 5초: 쌓여 있던 대화 전체를 다시 읽은 것으로 보임(추정). 처음부터 빠르게 하려면 <code>/new</code>로 시작(그래도 지시문 읽기 약 2분 안팎, 추정).</li><li>운동 순서 답은 2분 32초, 상식적인 내용.</li></ul>
+<h2>14. 모델을 하나 더 붙일 수 있나 (12-09 01:30 측정)</h2>
+<p>결론부터: <strong>노트9에서는 권하지 않는다.</strong> 메모리는 남지만 온도가 문제다.</p>
+<div class="tw"><table><thead><tr><th>상태</th><th>쓰기 속도</th><th>최고 CPU 온도</th><th>최저 남은 메모리</th></tr></thead><tbody><tr><td>지금 모델(Gemma 4 E2B) 혼자</td><td>2.06토큰/초</td><td>60℃</td><td>3950MB</td></tr><tr><td>둘째 모델(HyperCLOVAX 1.5B) 혼자</td><td>3.06토큰/초</td><td>57℃</td><td>3945MB</td></tr><tr><td>둘 동시</td><td>못 잼</td><td>12.7초 만에 71℃에서 자동 중단</td><td>3925MB</td></tr></tbody></table></div>
+<ul><li>같은 이유로 모델 하나를 4스레드로 늘리는 것도 하지 않기로 했다(식지 않고 더 뜨거워진다).</li><li>번갈아 답하게 하는 방식은 시험하지 않았다.</li><li>측정 방법: 둘째 모델을 임시로만 켜고, 70℃ 초과·남은 메모리 1GB 미만·홈페이지 오류면 스스로 끄는 스크립트(<code>measure_two_models.py</code>)를 썼다. 서비스 등록과 설정 변경은 없다.</li><li>참고: HyperCLOVAX는 표기·이용자 수 이용조건이 있다(⚠).</li></ul>
+<p>용어 설명: <strong>CPU 온도</strong> — 계산 부품의 온도로, 폰 겉면이나 배터리 온도(이때 약 33℃)와 다르다. <strong>스레드</strong> — 계산을 나눠 맡는 일손의 수. <strong>70℃ 기준</strong> — 고장 온도가 아니라 여유를 두고 정한 멈춤선.</p>
+<h2>15. ★일손(스레드)은 몇 개가 좋은가 — 초보자가 꼭 알 것</h2>
+<h3>한 줄 요약</h3>
+<p><strong>&quot;일손(스레드)은 많을수록 좋다&quot;는 틀린 상식일 수 있다.</strong> 같은 AI 모델인데 서버에서는 늘리면 느려졌고, 노트9에서는 늘리면 빨라지는 대신 뜨거워졌다. 남의 설정을 베끼지 말고 <strong>내 기기에서 직접 재야</strong> 한다.</p>
+<h3>초보자가 먼저 알 것</h3>
+<ul><li><strong>코어</strong>는 CPU 안의 실제 일자리, <strong>스레드</strong>는 프로그램이 내보내는 일손 수다.</li><li>노트9(Exynos 9810)는 큰 코어 4개 + 작은 코어 4개다. 이 시험은 <strong>큰 코어만</strong> 썼다.</li><li>속도만 보면 안 되고 <strong>온도를 같이</strong> 재야 한다. 24시간 켜 두는 폰이고 홈페이지도 같이 돈다.</li></ul>
+<h3>노트9 측정 결과 (12-09 02:12~02:20, Gemma 4 E2B, llama-bench, 읽기 128토큰·쓰기 40토큰, 3바퀴 중앙값)</h3>
+<div class="tw"><table><thead><tr><th>스레드(사용 코어)</th><th>읽기(토큰/초)</th><th>쓰기(토큰/초)</th><th>최고 CPU 온도</th><th>판단</th></tr></thead><tbody><tr><td>1 (4)</td><td>6.07</td><td>1.05</td><td>49℃</td><td>시원하지만 절반 속도</td></tr><tr><td><strong>2 (4·5)</strong></td><td><strong>12.10</strong></td><td><strong>2.03</strong></td><td><strong>60℃</strong></td><td><strong>채택(지금 설정 유지)</strong></td></tr><tr><td>3 (4·5·6)</td><td>18.02</td><td>2.93</td><td>70℃ (30초 만에)</td><td>약 45% 빠르지만 중단선에 닿음</td></tr></tbody></table></div>
+<p>4스레드는 사용자 결정으로 재지 않았다. 전날 모델 2개를 2+2스레드로 동시에 돌렸을 때는 12.7초 만에 71℃가 되었다.</p>
+<h3>서버와 비교 (서버 방 측정, 같은 모델, 답 쓰기)</h3>
+<div class="tw"><table><thead><tr><th>스레드</th><th>서버(VPS 8 vCPU)</th><th>노트9</th></tr></thead><tbody><tr><td>2</td><td>2.38</td><td>2.03</td></tr><tr><td>3</td><td>재지 않음</td><td>2.93</td></tr><tr><td>4</td><td>1.06</td><td>재지 않음</td></tr><tr><td>6 / 8</td><td>0.37 / 0.38</td><td>재지 않음</td></tr></tbody></table></div>
+<p>왜 다른가: 노트9의 코어는 내 것이고, 서버의 vCPU는 다른 고객과 나눠 쓰는 가상 자원이다. 서버에서 일손을 늘리면 느려진 이유가 이 때문이라는 것은 <strong>추정</strong>이며 확인하지 않았다.</p>
+<h3>따라 하기 (설치 없이, llama.cpp를 만들 때 함께 생긴 llama-bench 사용)</h3>
+<ol><li>대화하지 않는 시간에 한다(속도가 흐트러진다).</li><li>시작 전에 홈페이지 정상, 남은 메모리, 온도를 확인한다.</li><li>설정을 하나씩 몰아서 재지 말고 <strong>1→2→3, 2→3→1, 3→1→2처럼 순서를 섞어 3바퀴</strong> 돈다.</li><li>회차 사이에 42℃ 이하로 식힌다(최대 3분).</li><li>70℃ 초과, 남은 메모리 1GB 미만, 홈페이지 오류면 멈춘다.</li><li>도구: <code>노트9_봇_C안\measure_threads.py</code> (폰 <code>~/slm_bot/run/</code>), 원본 기록 <code>~/slm_bot/logs/measure_threads_20261209.txt</code>.</li></ol>
+<h3>시행착오·정정</h3>
+<ul><li>측정 전에 &quot;4스레드는 빨라질 수 있다&quot;고 말했으나 확인하지 않은 말이었다. 서버에서는 반대였다.</li><li>&quot;서버가 CPU가 좋으니 폰보다 빠를 것&quot;도 설정에 따라 틀렸다. 서버는 4스레드일 때 폰의 절반 속도였다.</li><li>짧은 측정(30초)의 온도는 긴 답의 온도가 아니다. 3스레드로 긴 답을 쓰면 더 오를 것으로 보이나 재지 않았다.</li></ul>
+<p>용어 설명: <strong>토큰/초</strong> — 1초에 처리하는 글 조각 수. <strong>중앙값</strong> — 여러 번 잰 값을 크기순으로 놓았을 때 가운데 값. <strong>llama-bench</strong> — 모델 속도만 재는 도구. <strong>vCPU</strong> — 가상 서버가 나눠 받는 CPU 몫.</p>
+<h2>16. 파이썬 봇에도 진행·완료 표시 (12-09)</h2>
+<p>질문을 받으면 <code>⏳ 답을 만들고 있어요</code>, 답 끝에 <code>✅ 답변 끝 (분 초)</code>, 길이 제한에 걸리면 <code>✂ 길어서 여기서 잘렸어요</code>. 원본은 <code>~/slm_bot/slm_bot.v3_긴답_표시전.py</code>. 텔레그램 화면 확인은 아직.</p>
+<h2>17. 글 요약을 잘 시키는 법 (12-09 시험 결과)</h2>
+<ul><li>개수를 너무 줄이면(&quot;4개 이하&quot;) 중요한 내용을 빠뜨렸다. &quot;5개에서 7개&quot;가 나았다(가끔 넘김).</li><li>규칙에 넣을 것: 글에 있는 내용만, 범위(&quot;부터 까지&quot;)는 원문 그대로, 바뀐 것은 &quot;무엇에서 무엇으로&quot;, 할 일·기한·요청·금지는 빠뜨리지 않기.</li><li>지시문 없이 시키면 날짜나 범위가 틀리는 경우가 있었다(102동 빠짐, 이동 기한을 모두 11일로 씀). <strong>숫자와 날짜는 원문과 꼭 대조한다.</strong></li><li>글 5개씩의 작은 시험이라 확정은 아니다. 상세는 매뉴얼 재료 25-28, 25-29.</li></ul>
+<p>용어 설명: <strong>지시문</strong> — 모델에게 미리 주는 일하는 규칙.</p>
+<ul><li>16장 보충(12-09 12:16): 텔레그램 화면 확인 정상. <code>⏳ 답을 만들고 있어요</code> 뒤 <code>✅ 답변 끝 (2분 3초)</code>. <code>**</code> 꾸밈 기호가 그대로 보이는 점은 남아 있다.</li></ul>
+<h2>18. 모델은 서버, 헤르메스만 노트9에 두면? (12-09 검토, 실행 안 함)</h2>
+<p><strong>질문:</strong> AI 모델은 서버에 두고 헤르메스 에이전트만 노트9에 설치하면 어떤가?</p>
+<p><strong>가능 여부:</strong> 가능하다. 헤르메스는 모델에 &quot;주소&quot;로 말을 거는 프로그램이라, 주소를 폰 안(<code>127.0.0.1:18110</code>)에서 서버로 바꾸면 된다.</p>
+<div class="tw"><table><thead><tr><th>구분</th><th>모두 노트9 (지금)</th><th>모델은 서버, 헤르메스는 노트9</th></tr></thead><tbody><tr><td>노트9 메모리</td><td>모델 약 3.4GB + 헤르메스 0.35GB</td><td>헤르메스 0.35GB만 (3GB 이상 여유)</td></tr><tr><td>발열</td><td>답할 때 60℃대</td><td>거의 없음</td></tr><tr><td>홈페이지 보호</td><td>메모리 부족 위험 있음</td><td>더 안전</td></tr><tr><td>답 쓰는 속도</td><td>약 2토큰/초</td><td>비슷함(서버 2스레드 약 2.4토큰/초). 입력 읽기는 서버가 빠를 가능성</td></tr><tr><td>서버·인터넷이 끊기면</td><td>영향 없음</td><td>답이 멈춤</td></tr><tr><td>대화 내용</td><td>폰 안</td><td>외부 서버를 거침</td></tr></tbody></table></div>
+<p><strong>지금은 권하지 않는 이유</strong></p>
+<ol><li>&quot;내 것만으로 구성&quot;하려는 보안 방향과 반대다.</li><li>쓰기 속도 이득이 거의 없다(노트9 2스레드가 이미 서버와 비슷).</li><li>서버에는 이미 같은 헤르메스 봇이 있어, 같은 모델에 창구만 하나 더 생기고 순서를 기다리게 된다.</li><li>모델 프로그램은 비밀번호가 없어서 서버 쪽에서 Tailscale 안에서만 열리게 설정해야 하고, 서버 방과 협의가 필요하다.</li></ol>
+<p><strong>이득이 되는 때:</strong> 노트9의 열·메모리가 실제 문제가 될 때(홈페이지가 느려지거나 폰이 계속 뜨거울 때). 주소 한 줄이라 시험·되돌리기가 쉽다.</p>
+<p><strong>측정 기준 시점:</strong> 남은 메모리 약 3.9GB, 대기 온도 30℃대, 홈페이지 정상이라 급하지 않다. 결정: 나중에 검토.</p>
+<p>용어 설명: <strong>주소(URL)</strong> — 프로그램이 모델을 찾아가는 위치. <strong>Tailscale</strong> — 내 기기끼리만 연결하는 비공개 통로.</p>
+<h2>19. 시스템 칸이 70%였던 이유와 줄인 방법 (12-09)</h2>
+<p><strong>증상:</strong> 점검에서 &quot;노트9 시스템 칸 70% 사용&quot;이 나왔다.</p>
+<p><strong>원인:</strong> 이 폰의 시스템 칸은 3.8GB로 작다. 시험하던 AI 모델 파일(Qwen3.5-2B, 1.2GB)이 거기에 남아 있었다. 지금 쓰는 Gemma 모델·헤르메스·홈페이지 자료는 111GB짜리 자료 칸에 있어 관계가 없었다.</p>
+<div class="tw"><table><thead><tr><th>차지하는 것</th><th>크기</th><th>쓰는가</th></tr></thead><tbody><tr><td>시험 모델</td><td>1.2GB</td><td>안 씀 → 자료 칸으로 옮김</td></tr><tr><td>리눅스와 설치 프로그램</td><td>약 690MB</td><td>씀</td></tr><tr><td>모델 프로그램 만들 때 쓴 원본(<code>~/slm_phone/src</code>)</td><td>416MB</td><td>안 씀(삭제는 승인 후)</td></tr><tr><td>설치 파일 임시 보관함(apk)</td><td>194MB</td><td>없어도 됨</td></tr></tbody></table></div>
+<p><strong>해결:</strong> 자료 칸 <code>~/k9data/slm_phone_models/</code>로 복사 → 파일 지문(SHA256)이 같은 것을 확인 → 원래 파일 삭제 → 원래 자리에 이동 안내 파일을 남김. 결과 70% → <strong>37%</strong>, 홈페이지·모델 정상.</p>
+<p><strong>교훈:</strong> 큰 파일은 처음부터 자료 칸에 둔다. 80%를 넘으면 정리를 시작한다.</p>
+<p>용어 설명: <strong>시스템 칸</strong> — 리눅스와 프로그램이 들어가는 작은 저장 구역. <strong>SHA256</strong> — 파일 내용이 같은지 확인하는 지문 같은 값.</p>
+<h2>20. 답이 중간에 잘릴 때 (12-09 12:53)</h2>
+<p><strong>증상:</strong> 텔레그램 노트9봇이 &quot;볶음밥 맛있게 만드는 방법&quot;에 답하다가 끝이 잘리고 <code>✂ 길어서 여기서 잘렸어요 (5분 25초)</code>가 떴다.</p>
+<p><strong>원인:</strong> 파이썬 봇은 답을 600토큰(한글 약 1,000자 안팎)까지만 쓰게 되어 있다. 고장이 아니다.</p>
+<p><strong>대처:</strong> 봇에 <code>이어서 말해 줘</code>라고 보내면 앞 내용을 기억하고 이어 쓴다. 빨리 받고 싶으면 질문 끝에 &quot;짧게 핵심만&quot;을 붙인다.</p>
+<p><strong>한도를 늘리면:</strong> 1000토큰이면 가장 긴 답에 약 9분. 늘려도 아주 긴 답은 잘릴 수 있어 <strong>600 그대로 두기로 결정</strong>했다.</p>
+<p><strong>같이 알아 둘 것:</strong> 이 답에는 틀린 내용이 있었다(&quot;찬밥보다 갓 지은 밥이 좋다&quot; — 볶음밥은 보통 식힌 밥이 고슬고슬하다). 작은 모델은 그럴듯하게 틀리므로 요리·건강·돈 같은 정보는 다른 곳에서 확인한다. 이 사례는 학습자료에 넣었다.</p>
+<p>용어 설명: <strong>토큰</strong> — 글을 쪼갠 조각. 한글은 한 글자가 1~2토큰 정도.</p>
+<h2>21. 학습자료는 어떻게 모으나 (12-09 정한 규칙)</h2>
+<p><strong>왜:</strong> 나중에 PC(RTX 4060)에서 LoRA/QLoRA로 모델을 더 똑똑하게 다듬을 때 쓰려고, 지금부터 잘한 답의 예를 모은다. 장기 연구이다.</p>
+<p><strong>위치:</strong> <code>SLM_시험_모델\학습자료\</code> (삭제·이동 금지, 폴더 안에 목적 설명 파일이 있다). 방마다 파일이 다르다(<code>연습_노트9.jsonl</code>, <code>연습_서버.jsonl</code>).</p>
+<p><strong>한 건의 내용:</strong> 번호, 원문(질문·글), 모델이 한 답, 모범답(고친 답), 고친 이유, 출처, 사람 확인 여부, 개인정보 치환 여부, 날짜.</p>
+<p><strong>지키는 규칙</strong></p>
+<ol><li>말하지 않아도 AI가 최대한 모으고, 잊으면 먼저 제안한다.</li><li><strong>개인정보가 있으면 저장 전에 경고</strong>하고 저장하지 않는다. 가짜 값으로 바꿔서 저장할 수 있다.</li><li>시험 문제와 겹치는 글은 학습자료에서 뺀다(시험 점수를 부풀리지 않으려고). 검사 도구 <code>check_data.py</code>가 확인한다.</li><li><strong>사람이 확인한 것만 학습에 쓴다.</strong> 지금 17건 중 확인된 것은 0건이다.</li><li>확인된 것이 30건, 100건, 300건에 닿으면 AI가 학습을 제안하고, 계획은 사용자가 세운다.</li><li>학습 전에 AI가 쓴 모범답을 학습에 써도 되는지 서비스 약관을 확인한다(아직 미확인).</li></ol>
+<p><strong>주의:</strong> 이 폴더는 PC 한 곳에만 있다. 다른 드라이브에 사본을 두는 것을 권한다.</p>
+<p>용어 설명: <strong>LoRA/QLoRA</strong> — 모델 전체를 다시 만들지 않고 작은 보조 부품만 학습시키는 방법. <strong>치환</strong> — 실제 개인정보를 가짜 값으로 바꾸는 일.</p>
+<script>function cp(b){var t=b.parentNode.querySelector('code').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}).then(function(){b.textContent='복사됨';b.classList.add('ok');setTimeout(function(){b.textContent='복사';b.classList.remove('ok')},1500)})}</script></body></html>
