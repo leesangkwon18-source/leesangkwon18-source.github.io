@@ -1,0 +1,124 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>갤럭시 노트9(SM-N960N, KT) 순정 안드로이드 복원 매뉴얼 — 2026-11-30</title>
+<style>body{font-family:system-ui,"Malgun Gothic",sans-serif;max-width:900px;margin:0 auto;padding:16px;line-height:1.65;color:#1a1a1a}
+h1{font-size:1.6rem}h2{margin-top:2rem;border-bottom:2px solid #ddd;padding-bottom:4px}h3{margin-top:1.4rem}
+code{background:#f1f1f1;padding:1px 4px;border-radius:3px;font-family:Consolas,monospace;font-size:.92em}
+.code{position:relative;margin:10px 0}.code pre{background:#1e1e1e;color:#eee;padding:12px 14px;border-radius:6px;overflow:auto}.code code{background:none;color:inherit;padding:0}
+.copy{position:absolute;top:6px;right:6px;font-size:.8rem;padding:3px 10px;border:0;border-radius:4px;background:#3b82f6;color:#fff;cursor:pointer}.copy.ok{background:#16a34a}
+.tw{overflow:auto}table{border-collapse:collapse;width:100%;margin:10px 0;font-size:.95rem}th,td{border:1px solid #ccc;padding:6px 8px;vertical-align:top;text-align:left}th{background:#f3f4f6}
+blockquote{margin:10px 0;padding:8px 12px;border-left:4px solid #bbb;background:#fafafa}blockquote.gloss{border-left-color:#f59e0b;background:#fffbeb;font-size:.93rem}
+figure{margin:12px 0}img{max-width:100%;border:1px solid #ddd}figcaption{font-size:.85rem;color:#555}</style></head><body>
+<h1>갤럭시 노트9(SM-N960N, KT) 순정 안드로이드 복원 매뉴얼 — 2026-11-30</h1>
+<blockquote class="">이 매뉴얼은 <strong>11-30에 실제로 성공한 방법</strong>(HP 리눅스에서 <code>heimdall</code>로 올리기)을 그대로 정리한 것입니다.<br>폰이 리눅스 이미지 등으로 <strong>켜지지 않을 때</strong>, 또는 <strong>순정 안드로이드로 되돌리고 싶을 때</strong> 씁니다.<br>비밀(키·토큰·비밀번호)·시리얼·IMEI·HP 주소는 이 문서에 없습니다. IMEI/시리얼은 펌웨어를 <strong>다시 받을 때만</strong> 필요합니다.<br>표시: <strong>확인됨</strong>(11-30 실제로 해 봄), <strong>미확인</strong>(시도 안 함).</blockquote>
+<hr>
+<h2>0. 한눈에</h2>
+<div class="tw"><table><thead><tr><th>항목</th><th>값</th></tr></thead><tbody><tr><td>폰</td><td>Samsung Galaxy Note9, <strong>SM-N960N</strong>(KT용, CSC <code>KTC</code>)</td></tr><tr><td>펌웨어 빌드</td><td><strong>N960NKSU3FVG4</strong> / N960NOKR3FVG4 / N960NKOU3FVG1 (안드로이드 10, 보안 패치 2022-07, 빌드 날짜 20220801)</td></tr><tr><td>복원 결과(11-30)</td><td><strong>성공.</strong> KT 로고 → &quot;반가워요&quot;(첫 설정) 화면까지 정상 부팅, 반복 재시작 없음</td></tr><tr><td>걸린 시간</td><td>올리기 약 8분 + 첫 부팅 약 5분</td></tr><tr><td>폰에 남는 상태</td><td><strong>부트로더 해제 상태 유지</strong>(부팅 때 주황 경고 화면은 정상), Knox 보증 기록은 변경된 채(되돌릴 수 없음), 폰 안 데이터는 모두 초기화</td></tr></tbody></table></div>
+<hr>
+<h2>1. 파일 보관 위치 (가장 중요)</h2>
+<h3>1-1. PC (원본 보관)</h3>
+<p>폴더: <code>D:\Hermes_백업\갤럭시노트9\복구용펌웨어\</code></p>
+<div class="tw"><table><thead><tr><th>파일</th><th>크기</th><th>설명</th></tr></thead><tbody><tr><td><code>SM-N960N_2_20220801114850_7wt2yp7yh2_fac.zip</code></td><td>4.61GB(4,953,669,796바이트)</td><td><strong>삼성 공식 서버에서 받은 순정 펌웨어 묶음.</strong> SHA-256 <code>ceb4d3aa4b67b6ba6df6540106965013e2ada0fdd971ad9c56f1d852708574fa</code></td></tr><tr><td><code>도구_Frija\Frija_v2.0.26142.10.zip</code>, <code>도구_Frija\extracted\Frija.exe</code></td><td>6.2MB / 16.7MB</td><td>펌웨어를 삼성 서버에서 받는 도구(윈도우용). Zip SHA-256 <code>3E57EB7611C784ADC360EDC6A9EE5CB63037242382C88BD63B9E6900F4318093</code></td></tr><tr><td><code>도구_dotnet\windowsdesktop-runtime-8.0.34-win-x86.exe</code></td><td>51.2MB</td><td>Frija 실행에 필요한 <strong>.NET 8 Desktop Runtime x86</strong>(마이크로소프트 공식, 해시·서명 확인함). PC에는 이미 설치됨</td></tr><tr><td><code>도구_Termux\termux-app_v0.118.3+github-debug_arm64-v8a.apk</code>, <code>termux-boot-app_v0.8.1+github.debug.apk</code>, <code>checksums-sha256.txt</code></td><td>33.5MB / 0.7MB</td><td>복원 후 Termux를 다시 깔 때 쓰는 공식 APK</td></tr><tr><td>이 매뉴얼(같은 폴더)</td><td></td><td>이 문서의 사본</td></tr></tbody></table></div>
+<p><strong>이 폴더(<code>D:\Hermes_백업\</code>)는 지우거나 옮기지 마세요.</strong> 펌웨어를 다시 받으려면 삼성 서버에서 다시 받으면 되지만 4.6GB와 시간이 듭니다.</p>
+<h3>1-2. HP(리눅스 서버, <code>hermes</code> 계정) — 올리는 작업을 하는 곳</h3>
+<p>폴더: <code>/home/hermes/pmos-note9/stockfw/</code> (현재 약 23GB 사용, 이미지 풀어둔 상태)</p>
+<div class="tw"><table><thead><tr><th>경로</th><th>설명</th></tr></thead><tbody><tr><td><code>fac.zip</code></td><td>PC의 zip 사본(해시 일치 확인함)</td></tr><tr><td><code>x/</code></td><td>zip을 푼 6개 파일(<code>AP_*</code>, <code>BL_*</code>, <code>CP_*</code>, <code>CSC_OMC_*</code>, <code>HOME_CSC_*</code>, <code>USERDATA_*</code> <code>.tar.md5</code>)</td></tr><tr><td><code>img/*.img</code></td><td><strong>폰에 올릴 이미지 9개</strong>(압축 푼 상태), <code>img/*.lz4</code>는 압축본</td></tr><tr><td><code>prep_stock.sh</code></td><td>무결성 검사 → 필요한 파티션만 꺼내기 → lz4 풀기 스크립트(1,181바이트)</td></tr><tr><td><code>watch_flash.sh</code></td><td><strong>새 다운로드 모드 연결이 감지되면 자동으로 올리기를 시작</strong>하는 대기 스크립트(900바이트)</td></tr><tr><td><code>flash.log</code></td><td>11-30 올리기 기록(9개 모두 <code>upload successful</code>, 종료 코드 0)</td></tr></tbody></table></div>
+<p><strong>HP 정리 예정(12-20 전)이라 이 폴더가 사라질 수 있습니다.</strong> HP를 정리하기 전에 이 폴더(특히 <code>fac.zip</code>)가 <strong>PC에 있는지</strong> 꼭 확인하세요. 이미지는 PC의 zip에서 다시 만들 수 있습니다(3장).</p>
+<h3>1-3. 기록 폴더(문서·사진)</h3>
+<p><code>D:\작업폴더\노트9_리눅스_시험기록_20261129\</code> — 과정기록, 이 매뉴얼의 사본, 사진.</p>
+<hr>
+<h2>2. 복원 전에 알아둘 것</h2>
+<ol><li><strong>폰 안 데이터는 모두 지워집니다.</strong> 사진·앱·설정·Termux 모두 초기화. 중요한 것은 먼저 PC에 옮기세요(<code>텔레그램 복원 백업</code>은 <code>D:\Hermes_백업\갤럭시노트9\</code>에 따로 있음).</li><li>올리는 이미지: <strong>BOOT, RECOVERY, SYSTEM, VENDOR, ODM, CACHE, HIDDEN, OMR, USERDATA</strong> (9개).</li><li><strong>올리지 않는 것: BL(부트로더), CP(모뎀), DTB, DTBO, PIT.</strong> 이 폰은 부트로더 바이너리가 <code>U3</code>(FVG4)라서 <strong>더 낮은 펌웨어는 올리면 안 됩니다</strong>(롤백 차단으로 폰이 켜지지 않을 수 있음). 같은 빌드(FVG4)나 더 높은 빌드만 쓰세요.</li><li>순정 패키지에는 <code>DTB</code>·<code>DTBO</code>가 들어 있지 않습니다(11-30 확인). 이 두 파티션은 직접 덮어쓰지 마세요(원본을 읽어 낼 방법이 없어 되돌릴 수 없음).</li><li>폰 <strong>배터리 50% 이상</strong>, 올리는 동안 <strong>USB를 빼지 않기</strong>, <strong>폰 버튼 누르지 않기</strong>.</li></ol>
+<hr>
+<h2>3. 복원 절차 (HP에서 <code>heimdall</code>로)</h2>
+<h3>3-0. 이미지가 이미 <code>img/</code>에 있으면 3-3으로</h3>
+<p>HP <code>~/pmos-note9/stockfw/img/</code>에 9개 <code>.img</code>가 있고 해시가 아래와 같으면 준비된 것입니다.</p>
+<div class="tw"><table><thead><tr><th>이미지</th><th>크기(바이트)</th><th>SHA-256 앞 16자</th></tr></thead><tbody><tr><td>boot.img</td><td>35,213,856</td><td>a1c2fbd231d4fd6d</td></tr><tr><td>recovery.img</td><td>46,281,248</td><td>01f806bbaaf630fe</td></tr><tr><td>system.img</td><td>4,524,921,160</td><td>b62682b5e2840bba</td></tr><tr><td>vendor.img</td><td>630,530,208</td><td>d1566967fc88df9d</td></tr><tr><td>odm.img</td><td>63,344,776</td><td>ca68531099f19a59</td></tr><tr><td>cache.img</td><td>69,756</td><td>478bc6b7f8732aca</td></tr><tr><td>hidden.img</td><td>53,360</td><td>a75bfb25b7622047</td></tr><tr><td>omr.img</td><td>53,360</td><td>582daf7243f5e60f</td></tr><tr><td>userdata.img</td><td>2,523,963,996</td><td>4cfd78c2a4bfbc88</td></tr></tbody></table></div>
+<h3>3-1. (이미지가 없을 때) PC → HP로 펌웨어 복사</h3>
+<p>PowerShell(PC):</p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>scp -i C:\Users\computer\.ssh\id_ed25519_hermes &quot;D:\Hermes_백업\갤럭시노트9\복구용펌웨어\SM-N960N_2_20220801114850_7wt2yp7yh2_fac.zip&quot; hermes@HP의주소:/home/hermes/pmos-note9/stockfw/fac.zip</code></pre></div>
+<blockquote class=""><code>HP의주소</code>는 HP의 접속 주소로 바꿉니다(이 문서에는 적지 않음). 복사 후 HP에서 <code>sha256sum fac.zip</code>이 위 zip 해시와 같은지 확인.</blockquote>
+<h3>3-2. HP에서 이미지 준비 (<code>lz4</code> 필요, 1회)</h3>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>sudo apt-get install -y lz4
+cd /home/hermes/pmos-note9/stockfw &amp;&amp; mkdir -p x &amp;&amp; unzip -o -q fac.zip -d x
+sh prep_stock.sh</code></pre></div>
+<ul><li><code>prep_stock.sh</code>는 AP·CSC·USERDATA의 <code>.tar.md5</code>가 맞는지(<code>OK</code> 3개) 확인하고 <code>img/</code>에 9개 이미지를 만듭니다. <code>OK</code>가 아닌 것이 있으면 <strong>중단</strong>(파일이 손상됨, 다시 복사).</li><li>스크립트 사본이 없으면 이 문서 맨 아래 <strong>부록 A</strong>에 내용이 있습니다.</li></ul>
+<h3>3-3. 폰을 다운로드 모드로 넣기</h3>
+<p><strong>방법 1: 버튼 (폰이 꺼져 있을 때)</strong></p>
+<ol><li>폰 쪽 USB 케이블을 뽑습니다(HP 쪽은 그대로).</li><li><strong>볼륨 아래 + 전원</strong>을 7초 눌러 완전히 끕니다.</li><li><strong>볼륨 아래 + 빅스비</strong>를 둘 다 누른 채로 <strong>USB 케이블을 폰에 꽂습니다</strong>(전원 버튼은 누르지 않음).</li><li>파란 <strong>경고 화면</strong>이 나오면 손을 떼고 <strong>볼륨 위를 짧게 한 번</strong> 눌러 &quot;다운로드 중&quot; 화면으로 갑니다.</li><li><strong>주의:</strong> 켜지는 중 <strong>볼륨 아래 키만 누르면 안전 모드</strong>로 켜집니다. 위 순서(꺼진 뒤 두 키를 누른 채 케이블 꽂기)를 지키세요.</li></ol>
+<p><strong>방법 2: 복구 메뉴에서 (폰이 순정 복구 모드로 떨어져 있을 때)</strong> — 11-30에 쓴 방법</p>
+<ul><li>폰이 &quot;Android Recovery&quot;(주황 글씨 메뉴)에 있으면 볼륨 키로 <strong><code>Reboot to bootloader</code></strong>에 맞추고 <strong>전원 버튼</strong>으로 선택하면 다운로드 모드로 갑니다. (<code>Wipe data/factory reset</code>, <code>Power off</code> 쪽으로 움직이지 않게 주의)</li></ul>
+<p><strong>HP에서 감지 확인:</strong></p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>heimdall detect</code></pre></div>
+<p><code>Device detected</code>가 나오면 됩니다(<code>lsusb</code>에 <code>04e8:685d</code>).</p>
+<h3>3-4. 올리기 (9개를 한 번에)</h3>
+<p><strong>권장: 대기 스크립트로 자동 시작</strong> — 폰을 다운로드 모드로 다시 넣는 타이밍이 어긋나도 됩니다.</p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>cd /home/hermes/pmos-note9/stockfw &amp;&amp; (nohup sh watch_flash.sh &gt;/dev/null 2&gt;&amp;1 &amp;)</code></pre></div>
+<p>그 뒤 폰을 다운로드 모드로 <strong>새로</strong> 넣으면(3-3), 새 USB 연결을 감지해 4초 뒤 자동으로 올립니다. 진행은 <code>tail -f flash.log</code> 또는 <code>grep &quot;upload successful&quot; flash.log</code>.</p>
+<p><strong>직접 실행(폰이 이미 다운로드 모드이고 아직 세션이 안 열렸을 때):</strong></p>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>cd /home/hermes/pmos-note9/stockfw/img &amp;&amp; heimdall flash --BOOT boot.img --RECOVERY recovery.img --ODM odm.img --CACHE cache.img --HIDDEN hidden.img --OMR omr.img --VENDOR vendor.img --SYSTEM system.img --USERDATA userdata.img</code></pre></div>
+<ul><li>성공하면 줄마다 <code>... upload successful</code>이 나오고 마지막에 <code>Rebooting device...</code>, 종료 코드 0입니다.</li><li>소요: 약 8분(SYSTEM 4.5GB, USERDATA 2.5GB가 가장 오래 걸림).</li></ul>
+<h3>3-5. 첫 부팅</h3>
+<ol><li>폰이 자동 재시작 → 주황색 &quot;부트로더 잠금 해제됨&quot; 경고(정상) → 삼성 로고 → <strong>KT 로고</strong> → 안드로이드 로고 → (몇 분) → <strong>&quot;반가워요&quot;</strong> 첫 설정 화면. <strong>5~10분 걸립니다. USB를 빼거나 버튼을 누르지 마세요.</strong></li><li>HP <code>lsusb</code>에서 폰이 <code>04e8:6860</code>(MTP 모드)로 안정적으로 보이면 정상 부팅 중입니다.</li></ol>
+<h3>3-6. 첫 설정 (11-30에 한 방식)</h3>
+<ul><li>필수 약관만 동의, 와이파이 연결(비밀번호는 영문 상태에서 직접 입력), <strong>계정·지문·화면 잠금·Smart Switch·앱 복사는 모두 &quot;건너뛰기&quot;/&quot;복사 안 함&quot;</strong>.</li><li>업데이트 안내는 <strong>받지 않기</strong>(부트로더 버전이 올라가면 이후 복원이 어려워질 수 있음).</li></ul>
+<hr>
+<h2>4. 문제가 생겼을 때 (11-30에 실제로 겪은 것)</h2>
+<div class="tw"><table><thead><tr><th>증상</th><th>원인·해결</th></tr></thead><tbody><tr><td>올리기가 <code>ERROR: Protocol initialisation failed!</code>로 시작에 실패</td><td>이전 <code>heimdall</code> 세션이 폰 쪽에 남아 새 연결을 못 받음(HP의 <code>heimdall</code> 2.1.0). <strong>폰을 다운로드 모드로 다시 넣고</strong>(3-3) <strong>대기 스크립트(3-4)</strong>로 시작. 직전에 <code>heimdall print-pit --no-reboot</code> 같은 명령을 쓰지 않았는지 확인</td></tr><tr><td><code>heimdall detect</code>가 <code>Failed to detect compatible download-mode device</code></td><td>폰이 다운로드 모드가 아님(복구 메뉴·삼성 로고·반복 재시작). 3-3 방법으로 다시 진입</td></tr><tr><td>올리기 끝에 <code>ERROR: Failed to receive session end confirmation!</code></td><td>삼성 폰에서 흔한 마무리 오류. <strong>업로드는 완료</strong>(각 파티션 <code>upload successful</code>이면 정상)</td></tr><tr><td>켜지면 삼성 로고만 나오다 꺼졌다 켜짐 반복</td><td>부팅 이미지가 맞지 않아 순정 <strong>복구 모드(Android Recovery)</strong> 로 떨어지는 중. 복구 메뉴에서 <code>Reboot to bootloader</code>(3-3 방법 2) 후 이 매뉴얼로 복원</td></tr><tr><td>부팅 중 화면 왼쪽 아래 &quot;안전 모드&quot;</td><td>켜지는 중 볼륨 키를 눌렀음. 전원 버튼 길게 → <strong>다시 시작</strong>, 부팅 중 아무 버튼도 누르지 않기</td></tr><tr><td>폰이 USB에 안 보임(HP <code>lsusb</code>에 삼성 장치 없음)</td><td>케이블·HP 포트 확인, 폰 완전 방전 가능 → 충전기에 30분 이상 꽂은 뒤 3-3 반복</td></tr><tr><td><code>prep_stock.sh</code>에서 <code>FAIL</code></td><td>펌웨어 파일 손상. PC의 zip 해시를 확인하고 HP로 다시 복사</td></tr><tr><td><code>adb</code>로 앱 설치(<code>adb install</code>)가 <code>INSTALL_FAILED_VERIFICATION_FAILURE</code></td><td>구글 계정 없는 폰에서 앱 검증 실패. 앱 검증 옵션을 끄지 말고 <strong>폰에서 <code>내 파일</code>로 APK를 눌러 설치</strong>(Termux는 <code>TermuxFileReceiverActivity</code>가 가로챌 수 있어 &quot;패키지 설치 프로그램&quot;을 선택)</td></tr></tbody></table></div>
+<hr>
+<h2>5. 복원 뒤 해야 할 일 (서버용으로 쓸 때)</h2>
+<ol><li><strong>USB 디버깅 켜기</strong>: 설정 &gt; 휴대전화 정보 &gt; 소프트웨어 정보 &gt; 빌드번호 7번 → 개발자 옵션 &gt; USB 디버깅 → HP USB에 꽂은 채 &quot;허용&quot;.</li><li><strong>서버용 설정</strong>(11-30에 적용한 것, <code>10_순정복구후_서버용설정_20261130.md</code> 참고): 화면보호기 끔, 앱 대기 절전 끔, 적응형 배터리 끔, 불필요한 앱 34개 <code>pm disable-user</code>.</li><li><strong>Termux 설치</strong>: 폰 <code>내 파일 &gt; 다운로드</code>로 APK 복사(HP에서 <code>adb push</code>) 후 설치, Termux를 한 번 열어 부트스트랩, 배터리 최적화 제외(<code>dumpsys deviceidle whitelist +com.termux</code>, appops 허용).</li><li><strong>헤르메스 복원</strong>: <code>D:\Hermes_백업\갤럭시노트9\Note9_텔레그램복원백업_20261129_2040.tar.gz</code>(비밀 제외, 해시 <code>85618a6a…7221a</code>)와 <code>추후계획_헤르메스설치준비_20261130.md</code> 참고.</li></ol>
+<hr>
+<h2>6. 다른 방법 (미확인, 참고)</h2>
+<ul><li><strong>Odin(윈도우)</strong>: 삼성 공식 방식(AP·BL·CP·CSC 4개 슬롯). 이 폰으로는 시도하지 않았습니다. Odin 자체를 받아야 하고 출처 검증이 필요합니다.</li><li><strong>Frija로 새로 받기</strong>: PC에서 <code>Frija.exe</code>(<code>도구_Frija\extracted\</code>) 실행 → Mode <code>Manual</code>, Model <code>SM-N960N</code>, CSC <code>KTC</code>, IMEI/SN 칸에 <strong>폰의 IMEI 또는 시리얼을 사용자가 직접 입력</strong> → Check Update(<code>N960NKSU3FVG4/N960NOKR3FVG4/N960NKOU3FVG1</code> 확인) → Download. 11-30에 사용한 방식입니다. <strong>새 빌드가 나왔다면 부트로더 버전이 올라가므로 이전 빌드 이미지와 섞지 마세요.</strong></li><li><strong>LineageOS 등 커스텀</strong>: 이 폰은 부트로더가 이미 풀려 있어 시도할 수 있으나, 이 방에서는 보류했습니다.</li></ul>
+<hr>
+<h2>7. 이 폰에서 이미 확인된 것 (참고)</h2>
+<ul><li>부트로더 해제 후 <code>ro.boot.flash.locked=0</code>, 부팅 검증 <code>orange</code>, <code>oem_unlock_supported=1</code>.</li><li>파티션 표(PIT) 32개에 <strong>VBMETA 없음</strong>, <strong>DTB·DTBO 별도</strong>. 순정 패키지는 DTB·DTBO를 포함하지 않음.</li><li>리눅스(Nura, 구 postmarketOS) 이미지는 최신판·v24.12 커널 모두 부팅 실패(삼성 로고 후 순정 복구로 떨어짐). 자세한 기록은 <code>00_과정기록.md</code>, <code>이방작업내역_자세히_20261130.md</code>.</li></ul>
+<hr>
+<h2>부록 A. <code>prep_stock.sh</code> 전체 (HP에 파일이 없을 때 그대로 저장해서 사용)</h2>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>#!/bin/sh
+# Prepare Samsung stock images (N960NKSU3FVG4, KTC) for heimdall. Reads only from the downloaded firmware, writes to ../img.
+set -e
+cd /home/hermes/pmos-note9/stockfw/x
+mkdir -p ../img
+
+echo &quot;== 1. integrity check of the inner .tar.md5 files (md5 appended by Samsung)&quot;
+for f in AP_*.tar.md5 CSC_OMC_OKR_*.tar.md5 USERDATA_*.tar.md5; do
+  last=$(tail -c 300 &quot;$f&quot; | tail -n 1)
+  want=$(echo &quot;$last&quot; | cut -d&#x27; &#x27; -f1)
+  len=$(printf &#x27;%s\n&#x27; &quot;$last&quot; | wc -c)
+  size=$(stat -c %s &quot;$f&quot;)
+  got=$(head -c $((size - len)) &quot;$f&quot; | md5sum | cut -d&#x27; &#x27; -f1)
+  if [ &quot;$want&quot; = &quot;$got&quot; ]; then echo &quot;OK   $(echo $f | cut -c1-28)&quot;; else echo &quot;FAIL $(echo $f | cut -c1-28)  want=$want got=$got&quot;; exit 1; fi
+done
+
+echo &quot;== 2. extract only the partitions to restore&quot;
+tar -xf AP_*.tar.md5          -C ../img boot.img.lz4 recovery.img.lz4 system.img.lz4 vendor.img.lz4
+tar -xf CSC_OMC_OKR_*.tar.md5 -C ../img odm.img.lz4 cache.img.lz4 hidden.img.lz4 omr.img.lz4
+tar -xf USERDATA_*.tar.md5    -C ../img userdata.img.lz4
+
+echo &quot;== 3. decompress (.lz4 -&gt; .img)&quot;
+cd ../img
+for z in *.lz4; do lz4 -d -f -q &quot;$z&quot; &quot;${z%.lz4}&quot;; done
+ls -la *.img | awk &#x27;{printf &quot;%12d  %s\n&quot;, $5, $9}&#x27;
+df -h /home | tail -1</code></pre></div>
+<h2>부록 B. <code>watch_flash.sh</code> 전체</h2>
+<div class="code"><button class="copy" onclick="cp(this)">복사</button><pre><code>#!/bin/sh
+# Wait for a FRESH Samsung download-mode USB device (new device number), then flash the stock images.
+cd /home/hermes/pmos-note9/stockfw/img
+LOG=/home/hermes/pmos-note9/stockfw/flash.log
+OLD=$(lsusb | grep &quot;04e8:685d&quot; | sed -E &quot;s/.*Device ([0-9]+):.*/\1/&quot;)
+echo &quot;watcher started $(date +%T), old device number=$OLD&quot; &gt; $LOG
+for i in $(seq 1 360); do
+  NEW=$(lsusb | grep &quot;04e8:685d&quot; | sed -E &quot;s/.*Device ([0-9]+):.*/\1/&quot;)
+  if [ -n &quot;$NEW&quot; ] &amp;&amp; [ &quot;$NEW&quot; != &quot;$OLD&quot; ]; then
+    echo &quot;fresh device number=$NEW at $(date +%T), waiting 4s then flashing&quot; &gt;&gt; $LOG
+    sleep 4
+    heimdall flash --BOOT boot.img --RECOVERY recovery.img --ODM odm.img --CACHE cache.img --HIDDEN hidden.img --OMR omr.img --VENDOR vendor.img --SYSTEM system.img --USERDATA userdata.img &gt;&gt; $LOG 2&gt;&amp;1
+    echo &quot;heimdall exit code $?&quot; &gt;&gt; $LOG
+    exit 0
+  fi
+  sleep 5
+done
+echo &quot;timeout: no fresh device in 30 min&quot; &gt;&gt; $LOG</code></pre></div>
+<h2>부록 C. 11-30 실제 올리기 결과(<code>flash.log</code> 요약)</h2>
+<p><code>BOOT</code>, <code>RECOVERY</code>, <code>ODM</code>, <code>CACHE</code>, <code>HIDDEN</code>, <code>OMR</code>, <code>VENDOR</code>, <code>SYSTEM</code>, <code>USERDATA</code> 모두 <code>upload successful</code> → <code>Ending session...</code> → <code>Rebooting device...</code> → <code>heimdall exit code 0</code>.</p>
+<script>function cp(b){var t=b.parentNode.querySelector('code').innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();}).then(function(){b.textContent='복사됨';b.classList.add('ok');setTimeout(function(){b.textContent='복사';b.classList.remove('ok')},1500)})}</script></body></html>
